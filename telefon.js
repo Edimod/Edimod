@@ -14,6 +14,9 @@
     let savedFooter = null;
     let savedFooterParent = null;
     let savedFooterNextSibling = null;
+    let savedAboutSection = null;
+    let savedAboutParent = null;
+    let savedAboutNextSibling = null;
 
     function isPhoneViewport() {
         return window.innerWidth <= MOBILE_MAX_WIDTH;
@@ -25,45 +28,37 @@
         return logoLink.querySelector("span");
     }
 
-    function ensureMobileNavContainer(header) {
-        let mobileNav = document.getElementById("telefon-extra-links");
-        if (mobileNav) return mobileNav;
+    function getAboutSection() {
+        const headings = document.querySelectorAll("section h2");
+        for (const h2 of headings) {
+            if (h2.textContent && h2.textContent.trim().toLowerCase().includes("czym jest edimod")) {
+                return h2.closest("section");
+            }
+        }
+        return document.querySelector("section");
+    }
 
-        mobileNav = document.createElement("nav");
-        mobileNav.id = "telefon-extra-links";
-        mobileNav.setAttribute("aria-label", "Dodatkowe opcje");
-
-        mobileNav.style.display = "flex";
-        mobileNav.style.alignItems = "center";
-        mobileNav.style.gap = "8px";
-        mobileNav.style.overflowX = "auto";
-        mobileNav.style.maxWidth = "calc(100% - 115px)";
-        mobileNav.style.whiteSpace = "nowrap";
-        mobileNav.style.scrollbarWidth = "none";
+    function addExtraLinksToDropdown(header) {
+        const dropdownContent = header.querySelector(".dropdown-content");
+        if (!dropdownContent) return;
 
         EXTRA_LINKS.forEach((item) => {
+            if (dropdownContent.querySelector(`a[data-telefon-link="true"][href="${item.href}"]`)) {
+                return;
+            }
             const link = document.createElement("a");
             link.href = item.href;
             link.textContent = item.label;
-            link.style.color = "#ffffff";
-            link.style.fontSize = "12px";
-            link.style.fontFamily = "Arial, sans-serif";
-            link.style.textDecoration = "none";
-            link.style.padding = "4px 8px";
-            link.style.border = "1px solid rgba(255, 255, 255, 0.25)";
-            link.style.borderRadius = "4px";
-            link.style.flexShrink = "0";
-            mobileNav.appendChild(link);
+            link.setAttribute("data-telefon-link", "true");
+            dropdownContent.appendChild(link);
         });
+    }
 
-        const dropdown = header.querySelector(".dropdown");
-        if (dropdown) {
-            header.insertBefore(mobileNav, dropdown);
-        } else {
-            header.appendChild(mobileNav);
-        }
+    function removeExtraLinksFromDropdown(header) {
+        const dropdownContent = header.querySelector(".dropdown-content");
+        if (!dropdownContent) return;
 
-        return mobileNav;
+        dropdownContent.querySelectorAll('a[data-telefon-link="true"]').forEach((el) => el.remove());
     }
 
     function applyPhoneLayout() {
@@ -73,7 +68,7 @@
         if (savedHeaderPadding === null) {
             savedHeaderPadding = header.style.padding;
         }
-        header.style.padding = "0 12px";
+        header.style.padding = "0 16px";
         header.style.gap = "8px";
 
         const brandText = getBrandTextElement(header);
@@ -84,7 +79,7 @@
             brandText.style.display = "none";
         }
 
-        ensureMobileNavContainer(header);
+        addExtraLinksToDropdown(header);
 
         const footer = document.querySelector("footer.site-footer");
         if (footer && !savedFooter) {
@@ -92,6 +87,14 @@
             savedFooterParent = footer.parentNode;
             savedFooterNextSibling = footer.nextSibling;
             footer.remove();
+        }
+
+        const aboutSection = getAboutSection();
+        if (aboutSection && !savedAboutSection) {
+            savedAboutSection = aboutSection;
+            savedAboutParent = aboutSection.parentNode;
+            savedAboutNextSibling = aboutSection.nextSibling;
+            aboutSection.remove();
         }
     }
 
@@ -102,6 +105,7 @@
                 header.style.padding = savedHeaderPadding;
             }
             header.style.gap = "";
+            removeExtraLinksFromDropdown(header);
         }
 
         const brandText = header ? getBrandTextElement(header) : null;
@@ -109,13 +113,12 @@
             brandText.style.display = savedBrandTextDisplay;
         }
 
-        const mobileNav = document.getElementById("telefon-extra-links");
-        if (mobileNav) {
-            mobileNav.remove();
-        }
-
         if (savedFooter && savedFooterParent && !document.querySelector("footer.site-footer")) {
             savedFooterParent.insertBefore(savedFooter, savedFooterNextSibling);
+        }
+
+        if (savedAboutSection && savedAboutParent && !savedAboutSection.isConnected) {
+            savedAboutParent.insertBefore(savedAboutSection, savedAboutNextSibling);
         }
     }
 
