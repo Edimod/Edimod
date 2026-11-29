@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>404 — Edimod</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #ffffff;
+      color: #111111;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .content {
+      flex: 1;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 35px;
+      letter-spacing: 1px;
+    }
+
+    .code {
+      font-size: clamp(90px, 17vw, 150px);
+      font-weight: 900;
+      letter-spacing: -8px;
+      line-height: 1;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 12px;
+    }
+
+    .description {
+      color: #666666;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 390px;
+      margin-bottom: 28px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 13px 20px;
+      background: #111111;
+      color: white;
+      text-decoration: none;
+      border: 1px solid #111111;
+      font-size: 14px;
+      transition: 0.2s;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .button:hover {
+      background: #444444;
+      border-color: #444444;
+      transform: translateY(-2px);
+    }
+
+    .secondary {
+      background: white;
+      color: #111111;
+    }
+
+    .secondary:hover {
+      background: #eeeeee;
+      color: #111111;
+      border-color: #111111;
+    }
+
+    .illustration {
+      width: 220px;
+      max-width: 35%;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .illustration img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 18px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: #999999;
+      font-size: 12px;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        flex-direction: column-reverse;
+        text-align: center;
+        gap: 10px;
+      }
+
+      .illustration {
+        width: 145px;
+        max-width: 60%;
+      }
+
+      .description {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .buttons {
+        justify-content: center;
+      }
+
+      .code {
+        letter-spacing: -5px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .illustration {
+        animation: none;
+      }
+
+      .button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <section class="content">
+
+      <div class="brand">EDIMOD</div>
+
+      <div class="code">404</div>
+
+      <h1>Ups! Nie znaleziono strony.</h1>
+
+      <p class="description">
+        Wygląda na to, że strona, której szukasz, nie istnieje,
+        została przeniesiona lub adres URL jest nieprawidłowy.
+        Sprawdź link i spróbuj ponownie.
+      </p>
+
+      <div class="buttons">
+        <a href="/" class="button">← Strona główna</a>
+
+        <button class="button secondary" onclick="location.reload()">
+          Odśwież stronę
+        </button>
+      </div>
+
+    </section>
+
+    <div class="illustration">
+      <img src="404.jpg"
+           alt="Maskotka Edimod">
+    </div>
+
+  </main>
+
+  <footer>
+    © Edimod — Wszystkie prawa zastrzeżone
+  </footer>
+
+</body>
+</html>
