@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edimod ID</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #000;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 1000px;
+  border: 2px solid #222;
+  border-radius: 35px;
+  padding: 35px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding-bottom: 35px;
+  border-bottom: 2px solid #222;
+}
+
+.avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #292929;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: none;
+  color: white;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar svg {
+  width: 75px;
+  height: 75px;
+  color: #aaa;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-info h1 {
+  font-size: clamp(25px, 5vw, 45px);
+  margin-bottom: 12px;
+}
+
+.username {
+  color: #aaa;
+  font-size: 25px;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+
+.id-badge {
+  display: inline-block;
+  background: #003b1b;
+  color: #00c853;
+  padding: 7px 17px;
+  border-radius: 30px;
+  font-size: 19px;
+}
+
+.settings {
+  background: none;
+  color: white;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+}
+
+.settings svg {
+  width: 38px;
+  height: 38px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  padding-top: 35px;
+}
+
+.tile {
+  background: #242424;
+  border: none;
+  border-radius: 28px;
+  padding: 30px;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  min-height: 190px;
+  transition: background .2s, transform .2s;
+}
+
+.tile:hover {
+  background: #333;
+  transform: translateY(-3px);
+}
+
+.tile svg {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 25px;
+}
+
+.tile h2 {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.tile p {
+  color: #aaa;
+  font-size: 21px;
+}
+
+.tile:focus-visible,
+.avatar:focus-visible,
+.settings:focus-visible {
+  outline: 2px solid #00c853;
+  outline-offset: 4px;
+}
+
+/* Okno ustawień */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000c;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  background: #202020;
+  border: 1px solid #444;
+  border-radius: 22px;
+  padding: 30px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.modal-content h2 {
+  margin-bottom: 22px;
+}
+
+label {
+  display: block;
+  color: #ccc;
+  margin: 15px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid #555;
+  background: #111;
+  color: white;
+  font-size: 16px;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.action {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #00a843;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.cancel {
+  background: #444;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #ff7777;
+  line-height: 1.5;
+}
+
+@media(max-width: 600px) {
+  body {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .container {
+    padding: 18px;
+    border-radius: 25px;
+  }
+
+  .profile {
+    gap: 15px;
+    padding-bottom: 25px;
+  }
+
+  .avatar {
+    width: 85px;
+    height: 85px;
+  }
+
+  .avatar svg {
+    width: 45px;
+    height: 45px;
+  }
+
+  .profile-info h1 {
+    font-size: 22px;
+  }
+
+  .username {
+    font-size: 17px;
+  }
+
+  .id-badge {
+    font-size: 13px;
+  }
+
+  .settings svg {
+    width: 28px;
+  }
+
+  .tiles {
+    gap: 12px;
+    padding-top: 22px;
+  }
+
+  .tile {
+    min-height: 155px;
+    padding: 17px;
+    border-radius: 20px;
+  }
+
+  .tile svg {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 18px;
+  }
+
+  .tile h2 {
+    font-size: 21px;
+  }
+
+  .tile p {
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <section class="profile">
+
+    <button class="avatar" onclick="document.getElementById('avatarFile').click()" aria-label="Zmień zdjęcie profilowe">
+      <svg id="defaultAvatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="8" r="3.5"/>
+        <path d="M5 21c0-4 3-7 7-7s7 3 7 7"/>
+      </svg>
+      <img id="avatarImage" hidden alt="Zdjęcie profilowe">
+    </button>
+
+    <input type="file" id="avatarFile" accept="image/png" hidden>
+
+    <div class="profile-info">
+      <h1 id="displayName">Twój profil Edimod</h1>
+      <div class="username" id="displayUsername">@username</div>
+      <span class="id-badge">Edimod ID</span>
+    </div>
+
+    <button class="settings" onclick="openSettings()" aria-label="Ustawienia">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
+
+  </section>
+
+  <section class="tiles">
+
+    <button class="tile" onclick="alert('Znajomi — wkrótce!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8">
+        <circle cx="9" cy="7" r="3"/>
+        <circle cx="17" cy="8" r="2.5"/>
+        <path d="M2 21c0-4 3-7 7-7s7 3 7 7M15 15c4-1 7 2 7 6"/>
+      </svg>
+      <h2>Znajomi</h2>
+      <p>Lista znajomych</p>
+    </button>
+
+    <button class="tile" onclick="alert('Udostępnianie plików — wkrótce!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8">
+        <circle cx="18" cy="5" r="3"/>
+        <circle cx="6" cy="12" r="3"/>
+        <circle cx="18" cy="19" r="3"/>
+        <path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/>
+      </svg>
+      <h2>Udostępnij</h2>
+      <p>Wysyłanie plików</p>
+    </button>
+
+    <button class="tile" onclick="alert('Ustawienia konta otworzysz ikoną koła zębatego.')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+        <path d="M8 3v6M16 9v6M10 15v6"/>
+      </svg>
+      <h2>Ustawienia</h2>
+      <p>Konto i profil</p>
+    </button>
+
+  </section>
+
+</main>
+
+<!-- Ustawienia profilu -->
+
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+
+    <h2>Edytuj profil</h2>
+
+    <label for="nameInput">Nazwa wyświetlana</label>
+    <input id="nameInput" maxlength="30" placeholder="Twoja nazwa">
+
+    <label for="usernameInput">Username (@)</label>
+    <input id="usernameInput" maxlength="20" placeholder="username">
+
+    <p class="message" id="message"></p>
+
+    <div class="modal-buttons">
+      <button class="action cancel" onclick="closeSettings()">Anuluj</button>
+      <button class="action" onclick="saveProfile()">Zapisz</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const PROFILE_KEY = "edimod_profile";
+const USERS_KEY = "edimod_usernames";
+
+let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveData() {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+}
+
+function showProfile() {
+  document.getElementById("displayName").textContent = profile.name;
+  document.getElementById("displayUsername").textContent = "@" + profile.username;
+
+  const avatar = document.getElementById("avatarImage");
+  const defaultAvatar = document.getElementById("defaultAvatar");
+
+  if (profile.avatar) {
+    avatar.src = profile.avatar;
+    avatar.hidden = false;
+    defaultAvatar.hidden = true;
+  } else {
+    avatar.hidden = true;
+    defaultAvatar.hidden = false;
+  }
+}
+
+function openSettings() {
+  if (!profile) {
+    alert("Najpierw utwórz profil Edimod ID.");
+    return;
+  }
+
+  document.getElementById("nameInput").value = profile.name;
+  document.getElementById("usernameInput").value = profile.username;
+  document.getElementById("message").textContent = "";
+  document.getElementById("settingsModal").classList.add("active");
+}
+
+function closeSettings() {
+  document.getElementById("settingsModal").classList.remove("active");
+}
+
+function saveProfile() {
+  const name = document.getElementById("nameInput").value.trim();
+  const username = document.getElementById("usernameInput").value.trim().toLowerCase().replace(/^@/, "");
+  const message = document.getElementById("message");
+
+  if (!name || name.length > 30) {
+    message.textContent = "Podaj prawidłową nazwę (maksymalnie 30 znaków).";
+    return;
+  }
+
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    message.textContent = "Username musi mieć 3–20 znaków: litery, cyfry lub _.";
+    return;
+  }
+
+  const users = getUsers();
+
+  if (users[username] && users[username] !== profile.id) {
+    message.textContent = "Ten username jest już zajęty!";
+    return;
+  }
+
+  if (profile.username !== username) {
+    if (users[profile.username] === profile.id) {
+      delete users[profile.username];
+    }
+  }
+
+  users[username] = profile.id;
+
+  const oldProfile = {...profile};
+
+  profile.name = name;
+  profile.username = username;
+
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    saveData();
+  } catch (error) {
+    profile = oldProfile;
+    message.textContent = "Nie udało się zapisać danych.";
+    return;
+  }
+
+  showProfile();
+  closeSettings();
+}
+
+// Wybór zdjęcia PNG
+
+document.getElementById("avatarFile").addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (file.type !== "image/png") {
+    alert("Wybierz obraz PNG.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 1024 * 1024) {
+    alert("Zdjęcie jest za duże. Maksymalny rozmiar to 1 MB.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const oldAvatar = profile.avatar;
+    profile.avatar = reader.result;
+
+    try {
+      saveData();
+      showProfile();
+    } catch (error) {
+      profile.avatar = oldAvatar;
+      alert("Nie udało się zapisać zdjęcia. Spróbuj mniejszego PNG.");
+    }
+  };
+
+  reader.readAsDataURL(file);
+});
+
+// Pierwsze uruchomienie
+
+if (profile) {
+  showProfile();
+} else {
+  document.getElementById("displayName").textContent = "Utwórz swój profil";
+  document.getElementById("displayUsername").textContent = "@username";
+
+  document.getElementById("nameInput").value = "";
+  document.getElementById("usernameInput").value = "";
+
+  document.getElementById("settingsModal").classList.add("active");
+
+  document.querySelector(".modal-content h2").textContent = "Witaj w Edimod ID";
+
+  document.querySelector(".cancel").style.display = "none";
+}
+</script>
+
+</body>
+</html>
