@@ -454,6 +454,63 @@ function saveProfile() {
 
   const users = getUsers();
 
+  // Tworzenie ID przy pierwszej rejestracji
+  const userId = profile?.id || (
+    crypto.randomUUID
+      ? crypto.randomUUID()
+      : "user_" + Date.now()
+  );
+
+  // Sprawdzanie zajętości nazwy
+  if (users[username] && users[username] !== userId) {
+    message.textContent = "Ten username jest już zajęty!";
+    return;
+  }
+
+  const oldUsername = profile?.username;
+
+  if (oldUsername && oldUsername !== username) {
+    if (users[oldUsername] === userId) {
+      delete users[oldUsername];
+    }
+  }
+
+  users[username] = userId;
+
+  const newProfile = {
+    id: userId,
+    name: name,
+    username: username,
+    avatar: profile?.avatar || null
+  };
+
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(newProfile));
+
+    profile = newProfile;
+
+    showProfile();
+    closeSettings();
+
+  } catch (error) {
+    message.textContent = "Błąd zapisu! Sprawdź dostępne miejsce w przeglądarce.";
+    console.error(error);
+  }
+}
+
+  if (!name || name.length > 30) {
+    message.textContent = "Podaj prawidłową nazwę (maksymalnie 30 znaków).";
+    return;
+  }
+
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    message.textContent = "Username musi mieć 3–20 znaków: litery, cyfry lub _.";
+    return;
+  }
+
+  const users = getUsers();
+
   if (users[username] && users[username] !== profile.id) {
     message.textContent = "Ten username jest już zajęty!";
     return;
