@@ -11,6 +11,8 @@
 
     let savedHeaderPadding = null;
     let savedBrandTextDisplay = null;
+    let savedNavDisplay = null;
+    let savedBadgeDisplay = null;
     let savedFooter = null;
     let savedFooterParent = null;
     let savedFooterNextSibling = null;
@@ -23,9 +25,9 @@
     }
 
     function getBrandTextElement(header) {
-        const logoLink = header.querySelector('a[href="index.html"]');
+        const logoLink = header.querySelector(".header-brand") || header.querySelector('a[href="index.html"]');
         if (!logoLink) return null;
-        return logoLink.querySelector("span");
+        return logoLink.querySelector(".header-brand-title") || logoLink.querySelector("span");
     }
 
     function getAboutSection() {
@@ -68,7 +70,7 @@
         if (savedHeaderPadding === null) {
             savedHeaderPadding = header.style.padding;
         }
-        header.style.padding = "0 16px";
+        header.style.setProperty("padding", "0 16px", "important");
         header.style.gap = "8px";
 
         const brandText = getBrandTextElement(header);
@@ -77,6 +79,22 @@
                 savedBrandTextDisplay = brandText.style.display;
             }
             brandText.style.display = "none";
+        }
+
+        const nav = header.querySelector(".header-nav");
+        if (nav) {
+            if (savedNavDisplay === null) {
+                savedNavDisplay = nav.style.display;
+            }
+            nav.style.display = "none";
+        }
+
+        const badge = header.querySelector(".status-badge");
+        if (badge) {
+            if (savedBadgeDisplay === null) {
+                savedBadgeDisplay = badge.style.display;
+            }
+            badge.style.display = "none";
         }
 
         addExtraLinksToDropdown(header);
@@ -103,14 +121,26 @@
         if (header) {
             if (savedHeaderPadding !== null) {
                 header.style.padding = savedHeaderPadding;
+            } else {
+                header.style.removeProperty("padding");
             }
             header.style.gap = "";
             removeExtraLinksFromDropdown(header);
+
+            const nav = header.querySelector(".header-nav");
+            if (nav) {
+                nav.style.display = savedNavDisplay || "";
+            }
+
+            const badge = header.querySelector(".status-badge");
+            if (badge) {
+                badge.style.display = savedBadgeDisplay || "";
+            }
         }
 
         const brandText = header ? getBrandTextElement(header) : null;
-        if (brandText && savedBrandTextDisplay !== null) {
-            brandText.style.display = savedBrandTextDisplay;
+        if (brandText) {
+            brandText.style.display = savedBrandTextDisplay || "";
         }
 
         if (savedFooter && savedFooterParent && !document.querySelector("footer.site-footer")) {

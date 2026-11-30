@@ -18,7 +18,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Oficjalna strona projektu Edimod. Tworzymy własne systemy (EdimodOS), gry, narzędzia webowe i nietypowe projekty. Sprawdź nasze produkcje i dołącz do społeczności!">
     <meta name="keywords" content="Edimod, EdimodOS, Edimod Games, gry, system operacyjny, projekty programistyczne">
-<img id="draggable-oc" src="Edimod-logo.png" alt="Miniaturka Strony Edimod">
     <title>Edimod</title>
     
     <link rel="manifest" href="/Edimod/manifest.json">
@@ -54,45 +53,13 @@ header {
     padding: 0 150px;                
     box-sizing: border-box;      
 }
-        .cards-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px; 
-            margin: 60px auto 40px auto; 
-            max-width: 600px;
-            padding: 0 20px;
-        }
 
-
-        .main-card {
+        .nad-stopka-obszar {
+            min-height: calc(100vh - 50px);
+            padding-top: 50px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            width: 140px;          
-            height: 140px;         
-            background-color: #ffffff;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            text-decoration: none;
-            color: #2c3e50;
-            font-size: 1.1rem;
-            font-weight: bold;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-
-        .main-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-            border-color: #3498db;
-            color: #3498db;
-        }
-
-        .card-icon {
-            font-size: 2.2rem;
-            margin-bottom: 8px;
+            box-sizing: border-box;
         }
             
         .guzik-prawy-gorny {
@@ -116,6 +83,61 @@ header {
             transform: scale(1.05);
         }
 
+        .dolne-guziki-lewe {
+            width: 100%;
+            margin-top: auto;
+            padding: 24px 25px 44px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            box-sizing: border-box;
+        }
+
+        .guzik-niebieski-dol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 10px 22px;
+            text-decoration: none;
+            border-radius: 999px;
+            font-family: sans-serif;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.25);
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .guzik-niebieski-dol:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .guzik-bialy-dol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            color: #111111;
+            border: 1.5px solid #d0d0d0;
+            padding: 10px 22px;
+            text-decoration: none;
+            border-radius: 999px;
+            font-family: sans-serif;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .guzik-bialy-dol:hover {
+            background-color: #f7f7f7;
+            border-color: #999999;
+            transform: translateY(-2px);
+        }
+
         .draggable-oc {
             position: fixed;
             bottom: 50px;
@@ -125,6 +147,7 @@ header {
             z-index: 9999;
             cursor: grab;
             user-select: none;
+            -webkit-user-select: none;
             -webkit-user-drag: none;
             touch-action: none;
         }
@@ -134,6 +157,9 @@ header {
         }
 
         @media (max-width: 600px) {
+            .dolne-guziki-lewe {
+                padding: 20px 16px 32px 16px;
+            }
             .draggable-oc {
                 width: 70px;
                 bottom: 20px;
@@ -160,26 +186,24 @@ header {
             </div>
         </div>
     </header>
-    <div class="welcome-container">
-        <h1 id="welcome-text">Edimod — systemy, gry i projekty twórców</h1>
+
+    <div class="nad-stopka-obszar">
+        <div class="welcome-container">
+            <h1 id="welcome-text">Edimod — systemy, gry i projekty twórców</h1>
+        </div>
+        
+        <section style="max-width: 600px; margin: 40px auto 40px auto; padding: 20px; background: #ffffff; border: 2px solid #e0e0e0; border-radius: 12px; text-align: center; font-family: sans-serif; color: #2c3e50; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <h2 style="margin-top: 0; font-size: 1.3rem;">Czym jest Edimod?</h2>
+            <p style="line-height: 1.6; font-size: 0.95rem; margin-bottom: 0;">
+                Informacjie o Nas,tworzy własne oprogramowanie, gry oraz eksperymentalne projekty w sieci. Rozwijamy między innymi autorski system <strong>EdimodOS</strong>, mniejszy system <strong>EdimodUI</strong> oraz proste gry i narzędzia. <a href="https://discord.gg/wVfJD7RbCc" style="color: black; text-decoration: none;">Wpadnij na naszego Discorda</a> albo sprawdź nasze repozytoria na GitHubie!
+            </p>
+        </section>  
+
+        <div class="dolne-guziki-lewe">
+            <a href="gry.html" class="guzik-niebieski-dol">Gry</a>
+            <a href="https://edimod.github.io/edimod2/" target="_blank" class="guzik-bialy-dol">Produkty</a>
+        </div>
     </div>
-    <div class="cards-container">
-        <a href="gry.html" class="main-card">
-            <span class="card-icon">🎮</span>
-            <span>Gry</span>
-        </a>
-        <a href="https://edimod.github.io/edimod2/" class="main-card" target="_blank">
-            <span class="card-icon">📦</span>
-            <span>Produkty</span>
-        </a>        
-    </div>
-    
-        <section style="max-width: 600px; margin: 20px auto 60px auto; padding: 20px; background: #ffffff; border: 2px solid #e0e0e0; border-radius: 12px; text-align: center; font-family: sans-serif; color: #2c3e50; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-        <h2 style="margin-top: 0; font-size: 1.3rem;">Czym jest Edimod?</h2>
-        <p style="line-height: 1.6; font-size: 0.95rem; margin-bottom: 0;">
-        Informacjie o Nas,tworzy własne oprogramowanie, gry oraz eksperymentalne projekty w sieci. Rozwijamy między innymi autorski system <strong>EdimodOS</strong>, mniejszy system <strong>EdimodUI</strong> oraz proste gry i narzędzia. <a href="https://discord.gg/wVfJD7RbCc" style="color: black; text-decoration: none;">Wpadnij na naszego Discorda</a> albo sprawdź nasze repozytoria na GitHubie!
-    </p>
-</section>  
     
     <img id="draggable-oc" src="oc.jpg" alt="Postać OC projektu Edimod" class="draggable-oc" draggable="false">
     <div class="custom-cursor site-wide"></div>
@@ -191,6 +215,74 @@ header {
         <a href="legacy.html">Próbowałem zrobi strone z 2000 lat</a>
         <a href="ose.html">ose pls</a>
     </footer>
+
+    <script>
+        (function () {
+            const oc = document.getElementById('draggable-oc');
+            if (!oc) return;
+
+            let isDragging = false;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            function startDrag(clientX, clientY) {
+                const rect = oc.getBoundingClientRect();
+                isDragging = true;
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+
+                oc.style.left = rect.left + 'px';
+                oc.style.top = rect.top + 'px';
+                oc.style.right = 'auto';
+                oc.style.bottom = 'auto';
+            }
+
+            function moveDrag(clientX, clientY) {
+                if (!isDragging) return;
+                const maxLeft = window.innerWidth - oc.offsetWidth;
+                const maxTop = window.innerHeight - oc.offsetHeight;
+
+                const nextLeft = Math.min(Math.max(0, clientX - offsetX), maxLeft);
+                const nextTop = Math.min(Math.max(0, clientY - offsetY), maxTop);
+
+                oc.style.left = nextLeft + 'px';
+                oc.style.top = nextTop + 'px';
+            }
+
+            function stopDrag() {
+                isDragging = false;
+            }
+
+            // Obsługa myszy (PC)
+            oc.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                moveDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', stopDrag);
+
+            // Obsługa dotyku (telefon / tablet)
+            oc.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                const touch = e.touches[0];
+                startDrag(touch.clientX, touch.clientY);
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                moveDrag(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            window.addEventListener('touchend', stopDrag);
+        })();
+    </script>
 
     <script src="main.js"></script>
     <script src="Self-XSS-Warning.js"></script>
