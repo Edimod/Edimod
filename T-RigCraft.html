@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MC STUDIO 3D // Edytor Animacji i Mapy</title>
+    <title>T-RIGCRAFT</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
+
     <script type="importmap">
         {
             "imports": {
@@ -19,7 +19,6 @@
     </script>
 
     <style>
-        /* REPLAYMOD / FLASHBACK COMPACT DESKTOP AESTHETIC */
         * {
             border-radius: 0px !important;
             box-shadow: none !important;
@@ -40,7 +39,7 @@
             --text-muted: #636875;
         }
 
-        body {
+        html, body {
             background-color: var(--bg-darkest);
             color: var(--text-main);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -50,6 +49,8 @@
             user-select: none;
             margin: 0;
             padding: 0;
+            width: 100%;
+            height: 100%;
         }
 
         .mono {
@@ -245,45 +246,62 @@
             z-index: 20;
         }
 
+        /* 1.8.8 Block Catalog Tile */
+        .mc-block-tile {
+            background-color: var(--bg-darkest);
+            border: 1px solid var(--border-subtle);
+            padding: 3px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            min-width: 0;
+        }
+        .mc-block-tile:hover {
+            background-color: var(--bg-hover);
+            border-color: #565d6e;
+        }
+        .mc-block-tile.selected {
+            background-color: #1e293b;
+            border-color: var(--accent-blue);
+            outline: 1px solid var(--accent-blue);
+        }
+
         canvas {
             image-rendering: pixelated;
         }
     </style>
 </head>
-<body class="h-screen w-screen flex flex-col">
-
-    <!-- ===================================================================== -->
-    <!-- TOP MENU BAR (28px HEIGHT - REPLAYMOD STYLE)                          -->
-    <!-- ===================================================================== -->
+<body class="h-screen w-screen flex flex-col overflow-hidden">
     <header id="topMenuBar" class="h-[28px] bg-[#121316] border-b border-[#2b2f38] flex items-center justify-between shrink-0 z-50">
         <div class="flex items-center h-full overflow-x-auto">
             <div class="px-2.5 h-full flex items-center gap-1.5 border-r border-[#2b2f38] bg-[#181a1f] font-semibold text-[11px] text-white shrink-0">
-            <img src="T-RigCraft Logo.png" 
-            alt="Logo"
-            class="w-4 h-4 object-contain">
+                <img src="T-RigCraft Logo.png" alt="Logo" class="w-4 h-4 object-contain" onerror="this.style.display='none'">
+                <span class="mono text-[10px] tracking-tight">T-RIGCRAFT</span>
             </div>
 
             <!-- Workspace Mode Switcher -->
-            <button id="modeAnimBtn" class="top-menu-item active" title="Edytor póz i animacji postaci">
+            <button id="modeAnimBtn" class="top-menu-item active shrink-0" title="Edytor póz i animacji postaci">
                 Animacja Postaci
             </button>
-            <button id="modeMapBtn" class="top-menu-item" title="Kreator mapy z edytowalną podłogą">
-                Edytuj Mapę
+            <button id="modeWorldBtn" class="top-menu-item shrink-0" title="Edytor mapy 1.8.8 i paczki tekstur">
+                Edytor Mapy i Tekstury
             </button>
 
             <!-- Edit History -->
-            <button id="undoBtn" class="top-menu-item" title="Cofnij (Ctrl+Z)" disabled>
+            <button id="undoBtn" class="top-menu-item shrink-0" title="Cofnij (Ctrl+Z)" disabled>
                 Cofnij [Ctrl+Z]
             </button>
-            <button id="redoBtn" class="top-menu-item" title="Ponów (Ctrl+Y)" disabled>
-                Ponów
+            <button id="redoBtn" class="top-menu-item shrink-0" title="Ponow (Ctrl+Y)" disabled>
+                Ponow [Ctrl+Y]
             </button>
 
             <!-- View / Hide GUI -->
-            <button id="resetCameraBtn" class="top-menu-item hidden sm:inline-flex" title="Resetuj kamerę">
+            <button id="resetCameraBtn" class="top-menu-item hidden sm:inline-flex shrink-0" title="Resetuj kamere">
                 Reset Kamery
             </button>
-            <button id="toggleGuiBtn" class="top-menu-item" title="Pokaż / Ukryj panele edytora (F1)">
+            <button id="toggleGuiBtn" class="top-menu-item shrink-0" title="Pokaz / Ukryj panele edytora (F1)">
                 Ukryj GUI [F1]
             </button>
         </div>
@@ -294,102 +312,97 @@
             </button>
         </div>
     </header>
+    <div id="centerWorkspace" class="flex-1 flex min-h-0 min-w-0 w-full relative overflow-hidden">
 
-    <!-- ===================================================================== -->
-    <!-- CENTER WORKSPACE: FULL 3D VIEWPORT + COMPACT RIGHT INSPECTOR (240px)  -->
-    <!-- ===================================================================== -->
-    <div class="flex-1 flex min-h-0 relative overflow-hidden">
-
-        <!-- 3D VIEWPORT CANVAS -->
-        <main id="viewportArea" class="flex-1 relative bg-[#121316] min-w-0">
+        <!-- 3D VIEWPORT CANVAS (STRETCHES TO FILL REMAINING SPACE) -->
+        <main id="viewportArea" class="flex-1 h-full min-h-0 min-w-0 relative bg-[#121316] overflow-hidden">
             <canvas id="viewportCanvas" class="w-full h-full block"></canvas>
 
             <!-- Minimal Top-Left Viewport Readout -->
-            <div id="hudOverlay" class="absolute top-1.5 left-1.5 pointer-events-none flex flex-col gap-1">
-                <div class="bg-[#121316]/85 border border-[#2b2f38] px-2 py-0.5 text-[10px] mono text-[#e2e4e9]">
-                    <span id="hudModeText" class="text-[#3b82f6] font-semibold">ANIMACJA</span> | <span id="hudTargetText">Postać #1 : Cała postać</span> | <span id="hudCamText" class="text-[#9499a6]">Kamera: Wolna</span>
+            <div id="hudOverlay" class="absolute top-1.5 left-1.5 pointer-events-none flex flex-col gap-1 max-w-[calc(100%-12px)]">
+                <div class="bg-[#121316]/90 border border-[#2b2f38] px-2 py-0.5 text-[10px] mono text-[#e2e4e9] truncate">
+                    <span id="hudModeText" class="text-[#3b82f6] font-semibold">ANIMACJA</span> | <span id="hudTargetText">Postac #1 : Cala postac</span> | <span id="hudCamText" class="text-[#9499a6]">Kamera: Wolna</span>
+                </div>
+                <div id="hudEditorHint" class="hidden bg-[#121316]/90 border border-[#2b2f38] px-2 py-0.5 text-[9px] mono text-[#9499a6] truncate">
+                    LPM: Uzyj narzedzia | PPM / Drag: Obrot widoku | Kursor: <span id="hudHoverCoord" class="text-white">-</span>
                 </div>
             </div>
 
             <!-- Floating Restore Button when GUI is hidden via F1 -->
             <button id="restoreGuiFloatingBtn" class="hidden absolute top-2 right-2 bg-[#181a1f] border border-[#3a3f4b] hover:border-[#3b82f6] px-2.5 py-1 text-[11px] text-white z-50 cursor-pointer">
-                Pokaż GUI [F1]
+                Pokaz GUI [F1]
             </button>
 
             <!-- Non-blocking Toast -->
-            <div id="toastBox" class="hidden absolute bottom-2 left-2 bg-[#181a1f] border border-[#3b82f6] px-2.5 py-1 text-[11px] text-white z-50">
+            <div id="toastBox" class="hidden absolute bottom-2 left-2 bg-[#181a1f] border border-[#3b82f6] px-2.5 py-1 text-[11px] text-white z-50 max-w-[85%] truncate">
                 <span id="toastText"></span>
             </div>
         </main>
 
         <!-- ================================================================= -->
-        <!-- COMPACT RIGHT-HAND INSPECTOR SIDEBAR (240px - REPLAYMOD STYLE)    -->
+        <!-- COMPACT RIGHT-HAND INSPECTOR SIDEBAR (RESPONSIVE WIDTH)           -->
         <!-- ================================================================= -->
-        <aside id="rightInspectorSidebar" class="w-[240px] bg-[#181a1f] border-l border-[#2b2f38] flex flex-col shrink-0 z-40">
-            
-            <!-- INSPECTOR A: CHARACTER ANIMATION & VISUALS (OPEN BY DEFAULT) -->
-            <div id="inspectorAnimView" class="flex-1 flex flex-col min-h-0 overflow-y-auto">
-                
-                <!-- SECTION 1: POSTACIE (COLLAPSIBLE, OPEN BY DEFAULT) -->
-                <div class="border-b border-[#2b2f38]">
+        <aside id="rightInspectorSidebar" class="w-[260px] md:w-[276px] max-w-[45vw] h-full min-h-0 bg-[#181a1f] border-l border-[#2b2f38] flex flex-col shrink-0 z-40 overflow-hidden">
+
+            <!-- INSPECTOR A: CHARACTER ANIMATION & VISUALS -->
+            <div id="inspectorAnimView" class="flex-1 flex flex-col min-h-0 w-full overflow-y-auto">
+
+                <!-- SECTION 1: POSTACIE -->
+                <div class="border-b border-[#2b2f38] shrink-0">
                     <div class="h-[22px] px-2 bg-[#20232a] flex items-center justify-between cursor-pointer section-toggle" data-target="secCharsBody">
                         <span class="font-semibold text-[11px] text-white flex items-center gap-1">
-                            <span class="arrow-ind text-[9px] text-[#9499a6]">▾</span> Postacie (<span id="charCountBadge">1</span>)
+                            <span class="arrow-ind text-[9px] text-[#9499a6]">v</span> Postacie (<span id="charCountBadge">1</span>)
                         </span>
-                        <button id="addCharBtn" class="rm-btn rm-btn-blue h-[16px] px-1.5 text-[10px]" title="Dodaj nową postać z szarym skinem">
+                        <button id="addCharBtn" class="rm-btn rm-btn-blue h-[16px] px-1.5 text-[10px]" title="Dodaj nowa postac z szarym skinem">
                             + Dodaj
                         </button>
                     </div>
                     <div id="secCharsBody" class="p-1.5 space-y-1.5">
-                        <div id="charCardsList" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-0.5">
-                            <!-- Compact character rows injected immediately -->
-                        </div>
+                        <div id="charCardsList" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-0.5"></div>
                     </div>
                 </div>
 
-                <!-- SECTION 2: KOŚĆ I TRANSFORMACJA (WHOLE SKIN MOVE + LIMBS) -->
-                <div class="border-b border-[#2b2f38]">
+                <!-- SECTION 2: KOSC I TRANSFORMACJA -->
+                <div class="border-b border-[#2b2f38] shrink-0">
                     <div class="h-[22px] px-2 bg-[#20232a] flex items-center justify-between cursor-pointer section-toggle" data-target="secTransformBody">
                         <span class="font-semibold text-[11px] text-white flex items-center gap-1">
-                            <span class="arrow-ind text-[9px] text-[#9499a6]">▾</span> Transformacja i Kości
+                            <span class="arrow-ind text-[9px] text-[#9499a6]">v</span> Transformacja i Kosci
                         </span>
                         <button id="resetBoneBtn" class="rm-btn h-[16px] px-1.5 text-[10px]">Zeruj</button>
                     </div>
                     <div id="secTransformBody" class="p-1.5 space-y-1.5">
-                        <!-- Whole Skin Move Mode vs Individual Limbs -->
                         <button data-bone="root" class="bone-select-btn rm-btn rm-btn-active w-full justify-between px-2">
-                            <span>Cała postać (Przenieś)</span>
+                            <span>Cala postac (Przenies)</span>
                             <span class="mono text-[9px] opacity-80">[M]</span>
                         </button>
 
                         <div class="grid grid-cols-2 gap-1">
-                            <button data-bone="head" class="bone-select-btn rm-btn">Głowa</button>
-                            <button data-bone="torso" class="bone-select-btn rm-btn">Tułów</button>
-                            <button data-bone="rightArm" class="bone-select-btn rm-btn">Prawa ręka</button>
-                            <button data-bone="leftArm" class="bone-select-btn rm-btn">Lewa ręka</button>
+                            <button data-bone="head" class="bone-select-btn rm-btn">Glowa</button>
+                            <button data-bone="torso" class="bone-select-btn rm-btn">Tulow</button>
+                            <button data-bone="rightArm" class="bone-select-btn rm-btn">Prawa reka</button>
+                            <button data-bone="leftArm" class="bone-select-btn rm-btn">Lewa reka</button>
                             <button data-bone="rightLeg" class="bone-select-btn rm-btn">Prawa noga</button>
                             <button data-bone="leftLeg" class="bone-select-btn rm-btn">Lewa noga</button>
                         </div>
 
-                        <!-- Gizmo Mode Switch -->
                         <div class="grid grid-cols-2 gap-1 pt-0.5">
-                            <button id="gizmoMoveBtn" class="rm-btn rm-btn-active" title="Przesuwanie strzałkami 3D (T)">Przesuń [T]</button>
-                            <button id="gizmoRotBtn" class="rm-btn" title="Obrót pierścieniami 3D (R)">Obróć [R]</button>
+                            <button id="gizmoMoveBtn" class="rm-btn rm-btn-active" title="Przesuwanie strzalkami 3D (T)">Przesun [T]</button>
+                            <button id="gizmoRotBtn" class="rm-btn" title="Obrot pierscieniami 3D (R)">Obroc [R]</button>
                         </div>
 
                         <div class="rm-divider">Pozycja (Bloki)</div>
                         <div class="grid grid-cols-3 gap-1">
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
                                 <span class="mono text-[10px] text-[#f87171]">X</span>
-                                <input type="number" id="inpPosX" step="0.1" value="0" class="w-full px-1">
+                                <input type="number" id="inpPosX" step="0.1" value="0" class="w-full min-w-0 px-1">
                             </div>
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
                                 <span class="mono text-[10px] text-[#4ade80]">Y</span>
-                                <input type="number" id="inpPosY" step="0.1" value="0" class="w-full px-1">
+                                <input type="number" id="inpPosY" step="0.1" value="0" class="w-full min-w-0 px-1">
                             </div>
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
                                 <span class="mono text-[10px] text-[#60a5fa]">Z</span>
-                                <input type="number" id="inpPosZ" step="0.1" value="0" class="w-full px-1">
+                                <input type="number" id="inpPosZ" step="0.1" value="0" class="w-full min-w-0 px-1">
                             </div>
                         </div>
 
@@ -397,17 +410,17 @@
                         <div class="space-y-1">
                             <div class="flex items-center gap-1.5">
                                 <span class="mono text-[10px] text-[#f87171] w-2.5">X</span>
-                                <input type="range" id="sldRotX" min="-180" max="180" value="0" class="flex-1">
+                                <input type="range" id="sldRotX" min="-180" max="180" value="0" class="flex-1 min-w-0">
                                 <input type="number" id="inpRotX" min="-180" max="180" value="0" class="w-11 px-1 text-right">
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="mono text-[10px] text-[#4ade80] w-2.5">Y</span>
-                                <input type="range" id="sldRotY" min="-180" max="180" value="0" class="flex-1">
+                                <input type="range" id="sldRotY" min="-180" max="180" value="0" class="flex-1 min-w-0">
                                 <input type="number" id="inpRotY" min="-180" max="180" value="0" class="w-11 px-1 text-right">
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="mono text-[10px] text-[#60a5fa] w-2.5">Z</span>
-                                <input type="range" id="sldRotZ" min="-180" max="180" value="0" class="flex-1">
+                                <input type="range" id="sldRotZ" min="-180" max="180" value="0" class="flex-1 min-w-0">
                                 <input type="number" id="inpRotZ" min="-180" max="180" value="0" class="w-11 px-1 text-right">
                             </div>
                         </div>
@@ -420,74 +433,74 @@
                     </div>
                 </div>
 
-                <!-- SECTION 2B: KAMERA W POWIETRZU (MOVABLE AIR CAMERA + LIVE PREVIEW) -->
-                <div class="border-b border-[#2b2f38]">
+                <!-- SECTION 2B: KAMERA W POWIETRZU -->
+                <div class="border-b border-[#2b2f38] shrink-0">
                     <div class="h-[22px] px-2 bg-[#20232a] flex items-center justify-between cursor-pointer section-toggle" data-target="secCameraBody">
                         <span class="font-semibold text-[11px] text-white flex items-center gap-1">
-                            <span class="arrow-ind text-[9px] text-[#9499a6]">▾</span> Kamera w Powietrzu
+                            <span class="arrow-ind text-[9px] text-[#9499a6]">v</span> Kamera w Powietrzu
                         </span>
-                        <button id="camSelectGizmoBtn" class="rm-btn h-[16px] px-1.5 text-[10px]" title="Zaznacz kamerę w powietrzu strzałkami 3D">Przenieś</button>
+                        <button id="camSelectGizmoBtn" class="rm-btn h-[16px] px-1.5 text-[10px]" title="Zaznacz kamere w powietrzu strzalkami 3D">Przenies</button>
                     </div>
                     <div id="secCameraBody" class="p-1.5 space-y-1.5">
                         <div class="grid grid-cols-2 gap-1">
-                            <button id="camViewFreeBtn" class="rm-btn rm-btn-active" title="Swobodna kamera podglądowa edytora">Widok: Wolny</button>
+                            <button id="camViewFreeBtn" class="rm-btn rm-btn-active" title="Swobodna kamera podgladowa edytora">Widok: Wolny</button>
                             <button id="camViewAirBtn" class="rm-btn" title="Patrz z kamery umieszczonej w powietrzu">Widok: Kamera</button>
                         </div>
 
                         <div class="grid grid-cols-2 gap-1">
-                            <button id="camDropHereBtn" class="rm-btn" title="Umieść kamerę w powietrzu w obecnej pozycji widoku">Postaw tu</button>
-                            <button id="camResetAirBtn" class="rm-btn" title="Ustaw kamerę w powietrzu na domyślnej pozycji">Reset kamery</button>
+                            <button id="camDropHereBtn" class="rm-btn" title="Umiesc kamere w powietrzu w obecnej pozycji widoku">Postaw tu</button>
+                            <button id="camResetAirBtn" class="rm-btn" title="Ustaw kamere w powietrzu na domyslnej pozycji">Reset kamery</button>
                         </div>
 
                         <label class="flex items-center gap-2 cursor-pointer py-0.5 hover:text-white">
                             <input type="checkbox" id="chkShowAirCamRig" checked>
-                            <span>Pokaż model i stożek kamery</span>
+                            <span>Pokaz model i stozek kamery</span>
                         </label>
 
                         <div class="rm-divider">Pozycja Kamery (X / Y / Z)</div>
                         <div class="grid grid-cols-3 gap-1">
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
                                 <span class="mono text-[10px] text-[#f87171]">X</span>
-                                <input type="number" id="inpCamX" step="0.25" value="0" class="w-full px-1">
+                                <input type="number" id="inpCamX" step="0.25" value="0" class="w-full min-w-0 px-1">
                             </div>
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
                                 <span class="mono text-[10px] text-[#4ade80]">Y</span>
-                                <input type="number" id="inpCamY" step="0.25" value="4.5" class="w-full px-1">
+                                <input type="number" id="inpCamY" step="0.25" value="4.5" class="w-full min-w-0 px-1">
                             </div>
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
                                 <span class="mono text-[10px] text-[#60a5fa]">Z</span>
-                                <input type="number" id="inpCamZ" step="0.25" value="7.5" class="w-full px-1">
+                                <input type="number" id="inpCamZ" step="0.25" value="7.5" class="w-full min-w-0 px-1">
                             </div>
                         </div>
 
-                        <div class="rm-divider">Kierunek (Obrót / Pochylenie)</div>
+                        <div class="rm-divider">Kierunek (Obrot / Pochylenie)</div>
                         <div class="space-y-1">
                             <div class="flex items-center gap-1.5">
-                                <span class="mono text-[10px] text-[#9499a6] w-11">Obrót Y</span>
-                                <input type="range" id="sldCamYaw" min="-180" max="180" value="0" class="flex-1">
+                                <span class="mono text-[10px] text-[#9499a6] w-11">Obrot Y</span>
+                                <input type="range" id="sldCamYaw" min="-180" max="180" value="0" class="flex-1 min-w-0">
                                 <input type="number" id="inpCamYaw" min="-180" max="180" value="0" class="w-11 px-1 text-right">
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <span class="mono text-[10px] text-[#9499a6] w-11">Góra/Dół</span>
-                                <input type="range" id="sldCamPitch" min="-89" max="89" value="-18" class="flex-1">
+                                <span class="mono text-[10px] text-[#9499a6] w-11">Gora/Dol</span>
+                                <input type="range" id="sldCamPitch" min="-89" max="89" value="-18" class="flex-1 min-w-0">
                                 <input type="number" id="inpCamPitch" min="-89" max="89" value="-18" class="w-11 px-1 text-right">
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- SECTION 3: WIZUALIA I SCENA (REPLAYMOD CHECKBOX LIST) -->
-                <div>
+                <!-- SECTION 3: WIZUALIA I TLO -->
+                <div class="shrink-0">
                     <div class="h-[22px] px-2 bg-[#20232a] flex items-center justify-between cursor-pointer section-toggle" data-target="secVisualsBody">
                         <span class="font-semibold text-[11px] text-white flex items-center gap-1">
-                            <span class="arrow-ind text-[9px] text-[#9499a6]">▾</span> Wizualia i Tło
+                            <span class="arrow-ind text-[9px] text-[#9499a6]">v</span> Wizualia i Tlo
                         </span>
                     </div>
                     <div id="secVisualsBody" class="p-1.5 space-y-1">
                         <div class="rm-divider">Renderowanie</div>
                         <label class="flex items-center gap-2 cursor-pointer py-0.5 hover:text-white">
-                            <input type="checkbox" id="chkRenderFloor" checked>
-                            <span>Renderuj bloki mapy i podłogę</span>
+                            <input type="checkbox" id="chkRenderWorld" checked>
+                            <span>Renderuj plansze / swiat</span>
                         </label>
                         <label class="flex items-center gap-2 cursor-pointer py-0.5 hover:text-white">
                             <input type="checkbox" id="chkRenderGrid" checked>
@@ -499,10 +512,10 @@
                         </label>
                         <label class="flex items-center gap-2 cursor-pointer py-0.5 hover:text-white">
                             <input type="checkbox" id="chkGizmoVisible" checked>
-                            <span>Pokaż Gizmo 3D [G]</span>
+                            <span>Pokaz Gizmo 3D [G]</span>
                         </label>
 
-                        <div class="rm-divider">Tło i Niebo</div>
+                        <div class="rm-divider">Tlo i Niebo</div>
                         <div class="grid grid-cols-3 gap-1">
                             <button data-bgmode="solid" class="bg-mode-btn rm-btn rm-btn-active">Kolor</button>
                             <button data-bgmode="sky" class="bg-mode-btn rm-btn">Niebo</button>
@@ -515,70 +528,138 @@
                                 <button class="bg-preset w-4 h-4 border border-[#3a3f4b]" style="background:#15171c" data-col="#15171c" title="Ciemny"></button>
                                 <button class="bg-preset w-4 h-4 border border-[#3a3f4b]" style="background:#00ff00" data-col="#00ff00" title="Green Screen"></button>
                                 <button class="bg-preset w-4 h-4 border border-[#3a3f4b]" style="background:#0033ff" data-col="#0033ff" title="Blue Screen"></button>
-                                <button class="bg-preset w-4 h-4 border border-[#3a3f4b]" style="background:#78a7ff" data-col="#78a7ff" title="Dzień MC"></button>
+                                <button class="bg-preset w-4 h-4 border border-[#3a3f4b]" style="background:#78a7ff" data-col="#78a7ff" title="Dzien MC"></button>
                             </div>
                         </div>
 
                         <div id="bgSkyBox" class="hidden pt-1 grid grid-cols-2 gap-1">
-                            <button data-sky="day" class="sky-preset-btn rm-btn">Dzień</button>
-                            <button data-sky="sunset" class="sky-preset-btn rm-btn">Zachód</button>
+                            <button data-sky="day" class="sky-preset-btn rm-btn">Dzien</button>
+                            <button data-sky="sunset" class="sky-preset-btn rm-btn">Zachod</button>
                             <button data-sky="night" class="sky-preset-btn rm-btn">Noc</button>
                             <button data-sky="nether" class="sky-preset-btn rm-btn">Nether</button>
                         </div>
 
                         <div id="bgImageBox" class="hidden pt-1">
                             <label class="rm-btn w-full cursor-pointer">
-                                Wgraj obraz tła (.png/.jpg)
+                                Wgraj obraz tla (.png/.jpg)
                                 <input type="file" id="bgImgInput" accept="image/*" class="hidden">
                             </label>
                         </div>
 
-                        <div class="rm-divider">Oświetlenie</div>
+                        <div class="rm-divider">Oswietlenie</div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[#9499a6] w-12">Słońce</span>
-                            <input type="range" id="sunAngleSlider" min="0" max="360" value="45" class="flex-1">
+                            <span class="text-[#9499a6] w-12">Slonce</span>
+                            <input type="range" id="sunAngleSlider" min="0" max="360" value="45" class="flex-1 min-w-0">
                             <span id="sunAngleLabel" class="mono text-[10px] w-7 text-right">45°</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- INSPECTOR B: VOXEL MAP & EDITABLE FLOOR EDITOR (EDYTUJ MAPĘ MODE) -->
-            <div id="inspectorMapView" class="hidden flex-1 flex flex-col min-h-0 overflow-y-auto">
-                <div class="h-[22px] px-2 bg-[#20232a] border-b border-[#2b2f38] flex items-center justify-between shrink-0">
-                    <span class="font-semibold text-[11px] text-white">Edytor Mapy i Podłogi</span>
-                    <span id="mapVoxelCountText" class="mono text-[10px] text-[#9499a6]">256 bl.</span>
+            <!-- INSPECTOR B: 1.8.8 BLOCK MAP EDITOR & TEXTURE PACK LOADER -->
+            <div id="inspectorWorldView" class="hidden flex-1 flex flex-col min-h-0 w-full overflow-y-auto">
+
+                <!-- SECTION E1: NARZEDZIA EDYTORA PLANSZY 1.8.8 -->
+                <div class="border-b border-[#2b2f38] shrink-0">
+                    <div class="h-[22px] px-2 bg-[#20232a] flex items-center justify-between cursor-pointer section-toggle" data-target="secMapToolsBody">
+                        <span class="font-semibold text-[11px] text-white flex items-center gap-1">
+                            <span class="arrow-ind text-[9px] text-[#9499a6]">v</span> Edytor Mapy 1.8.8
+                        </span>
+                        <span id="blockCountBadge" class="mono text-[10px] text-[#9499a6]">0 bl.</span>
+                    </div>
+                    <div id="secMapToolsBody" class="p-1.5 space-y-1.5">
+                        <!-- Tool Mode Selector -->
+                        <div class="grid grid-cols-3 gap-1">
+                            <button type="button" data-tool="place" class="map-tool-btn rm-btn rm-btn-active text-[9px]" title="Kliknij na planszy lub bloku, aby postawic blok">Postaw</button>
+                            <button type="button" data-tool="paint" class="map-tool-btn rm-btn text-[9px]" title="Kliknij na istniejacy blok, aby zamienic go na wybrany">Zamien</button>
+                            <button type="button" data-tool="remove" class="map-tool-btn rm-btn text-[9px]" title="Kliknij na blok, aby go usunac">Usun</button>
+                        </div>
+
+                        <!-- Active Block Readout -->
+                        <div class="bg-[#121316] border border-[#2b2f38] p-1 flex items-center gap-2">
+                            <canvas id="activeBlockPreviewCanvas" width="24" height="24" class="w-6 h-6 border border-[#3a3f4b] shrink-0" style="image-rendering:pixelated"></canvas>
+                            <div class="min-w-0 flex-1">
+                                <div id="activeBlockNameLabel" class="font-semibold text-[10px] text-white truncate">Trawa (Grass Block)</div>
+                                <div id="activeBlockIdLabel" class="mono text-[9px] text-[#9499a6] truncate">ID: 2 | minecraft:grass</div>
+                            </div>
+                        </div>
+
+                        <!-- Build Plane Height Y & Snap -->
+                        <div class="grid grid-cols-2 gap-1 items-center">
+                            <div class="flex items-center gap-1 min-w-0">
+                                <span class="mono text-[9px] text-[#4ade80] shrink-0">Warstwa Y</span>
+                                <input type="number" id="buildPlaneYInput" min="-16" max="64" step="1" value="0" class="w-full min-w-0 px-1">
+                            </div>
+                            <label class="flex items-center gap-1.5 cursor-pointer text-[10px] text-[#e2e4e9] truncate" title="Gdy wlaczone, klikniecie na plansze stawia na wybranej warstwie Y lub na wierzchu kliknietego bloku">
+                                <input type="checkbox" id="chkStackOnBlock" checked>
+                                <span>Nad blokiem</span>
+                            </label>
+                        </div>
+
+                        <!-- Quick Board Presets -->
+                        <div class="rm-divider">Akcje Planszy</div>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button type="button" id="presetFlatGrassBtn" class="rm-btn text-[9px]" title="Wygeneruj rowna plansze trawy i ziemi 1.8.8">Plansza Trawa</button>
+                            <button type="button" id="presetStoneArenaBtn" class="rm-btn text-[9px]" title="Wygeneruj kamienna plansze 1.8.8">Plansza Kamien</button>
+                            <button type="button" id="fillCurrentLayerBtn" class="rm-btn text-[9px]" title="Wypelnij aktualna warstwe Y wybranym blokiem">Wypelnij Y</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button type="button" id="resizeBoard16Btn" class="rm-btn text-[9px]">Rozmiar 16x16</button>
+                            <button type="button" id="resizeBoard32Btn" class="rm-btn rm-btn-active text-[9px]">Rozmiar 32x32</button>
+                        </div>
+                        <button type="button" id="clearBoardBtn" class="rm-btn rm-btn-danger w-full text-[9px]" title="Wyczysc wszystkie bloki na planszy">Wyczysc Plansze</button>
+                    </div>
                 </div>
 
-                <div class="p-1.5 space-y-1.5 flex-1 flex flex-col">
-                    <!-- Place vs Break Tool -->
-                    <div class="grid grid-cols-2 gap-1">
-                        <button id="mapPlaceToolBtn" class="rm-btn rm-btn-active">Stawiaj [LPM]</button>
-                        <button id="mapEraseToolBtn" class="rm-btn">Usuń [PPM]</button>
+                <!-- SECTION E2: WSZYSTKIE BLOKI MINECRAFT 1.8.8 (KLIKNIJ ABY WYBRAC) -->
+                <div class="border-b border-[#2b2f38] flex-1 flex flex-col min-h-[190px]">
+                    <div class="h-[22px] px-2 bg-[#20232a] flex items-center justify-between shrink-0">
+                        <span class="font-semibold text-[11px] text-white">Bloki 1.8.8 (<span id="catalogTotalCount">0</span>)</span>
+                        <span id="catalogFilteredCount" class="mono text-[9px] text-[#9499a6]">-</span>
                     </div>
-                    <div class="text-[10px] text-[#9499a6] leading-tight">
-                        Podłoga składa się z edytowalnych bloków. Kliknij PPM aby wykopać dziurę lub LPM aby budować.
-                    </div>
-                    <div class="rm-divider">Paleta Bloków (Minecraft 26.2)</div>
-                    <input type="text" id="mapBlockSearchInput" placeholder="Szukaj bloku 26.2 (np. siarka, łupek)..." class="w-full px-1.5 mb-1">
-                    <div id="mapBlockPalette" class="grid grid-cols-2 gap-1 overflow-y-auto flex-1 pr-0.5">
-                        <!-- Minecraft 26.2 procedural voxel blocks injected -->
-                    </div>
+                    <div class="p-1.5 flex-1 flex flex-col min-h-0 gap-1.5">
+                        <input type="text" id="blockSearchInput" placeholder="Szukaj bloku 1.8.8 (np. tnt, stone, wool, ore)..." class="w-full px-1.5 shrink-0">
+                        <select id="blockCategorySelect" class="w-full px-1 shrink-0">
+                            <option value="all">Wszystkie kategorie (1.8.8)</option>
+                            <option value="terrain">Teren, Ziemia i Kamien</option>
+                            <option value="wood">Drewno, Deski i Liscie</option>
+                            <option value="ores">Rudy i Bloki Mineralow</option>
+                            <option value="wool">Welna i Glina (16 kolorow)</option>
+                            <option value="glass">Szklo i Przezroczyste</option>
+                            <option value="utility">Uzytkowe, Nether i End</option>
+                        </select>
 
-                    <div class="rm-divider">Narzędzia Podłogi</div>
-                    <div class="grid grid-cols-2 gap-1">
-                        <button id="floorFillSelectedBtn" class="rm-btn" title="Zamień wszystkie bloki podłogi Y=0 na wybrany blok">Podłoga z bloku</button>
-                        <button id="floorResetDefaultBtn" class="rm-btn" title="Przywróć domyślną podłogę z trawy 16x16">Reset podłogi</button>
-                        <button id="mapClearAllBtn" class="rm-btn rm-btn-danger col-span-2">Usuń wszystkie bloki</button>
+                        <div id="mc188BlockGrid" class="grid grid-cols-4 gap-1 overflow-y-auto flex-1 min-h-[120px] pr-0.5 content-start">
+                            <!-- Populated dynamically with all 1.8.8 blocks -->
+                        </div>
                     </div>
+                </div>
 
-                    <div class="rm-divider">Plik Mapy (.mcmap)</div>
-                    <div class="space-y-1 pt-0.5">
-                        <button id="exportMapBtn" class="rm-btn rm-btn-blue w-full">Eksportuj Mapę (.mcmap)</button>
-                        <label class="rm-btn w-full cursor-pointer">
-                            Wczytaj Mapę (.mcmap)
-                            <input type="file" id="importMapInput" accept=".mcmap,.json" class="hidden">
-                        </label>
+                <!-- SECTION E3: PACZKA TEKSTUR MINECRAFT (.ZIP / .PNG) -->
+                <div class="shrink-0">
+                    <div class="h-[22px] px-2 bg-[#20232a] flex items-center justify-between cursor-pointer section-toggle" data-target="secTexPackBody">
+                        <span class="font-semibold text-[11px] text-white flex items-center gap-1">
+                            <span class="arrow-ind text-[9px] text-[#9499a6]">v</span> Tekstury Old Default (.zip / .png)
+                        </span>
+                        <span id="texPackCountBadge" class="mono text-[10px] text-[#9499a6]">0 tex</span>
+                    </div>
+                    <div id="secTexPackBody" class="p-1.5 space-y-1.5">
+                        <div class="grid grid-cols-2 gap-1">
+                            <label class="rm-btn rm-btn-blue cursor-pointer" title="Wybierz i zaladuj paczke tekstur .zip (np. Old_Default_1.13.2.zip)">
+                                <span>Wgraj Paczke .zip</span>
+                                <input type="file" id="texPackZipInput" accept=".zip" class="hidden">
+                            </label>
+                            <label class="rm-btn cursor-pointer" title="Wybierz i zaladuj pojedyncze tekstury blokow .png">
+                                <span>Wgraj .png</span>
+                                <input type="file" id="texSinglePngInput" accept=".png,image/png" multiple class="hidden">
+                            </label>
+                        </div>
+
+                        <div class="bg-[#121316] border border-[#2b2f38] p-1 mono text-[9px] text-[#9499a6] truncate">
+                            <span id="texPackNameInfo">Tekstury: Old Default (1.13.2)</span>
+                        </div>
+
+                        <button type="button" id="resetTexturesBtn" class="rm-btn w-full text-[9px]" title="Przywroc domyslne tekstury Old Default">Przywroc Old Default</button>
                     </div>
                 </div>
             </div>
@@ -588,12 +669,12 @@
     <!-- ===================================================================== -->
     <!-- COMPACT BOTTOM TIMELINE (155px HEIGHT - REPLAYMOD STYLE)              -->
     <!-- ===================================================================== -->
-    <section id="bottomTimelinePanel" class="h-[155px] bg-[#181a1f] border-t border-[#2b2f38] flex flex-col shrink-0 z-40">
+    <section id="bottomTimelinePanel" class="h-[155px] bg-[#181a1f] border-t border-[#2b2f38] flex flex-col shrink-0 z-40 w-full min-w-0">
         <!-- Timeline Header Bar -->
         <div class="h-[22px] bg-[#20232a] border-b border-[#2b2f38] px-2 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
             <div class="flex items-center gap-2 shrink-0">
                 <span class="font-semibold text-[11px] text-white">
-                    ▾ Oś czasu (<span id="tlTimecodeTop" class="mono">00:00</span> / <span id="tlDurationTop" class="mono">00:10</span>)
+                    v Os czasu (<span id="tlTimecodeTop" class="mono">00:00</span> / <span id="tlDurationTop" class="mono">00:10</span>)
                 </span>
                 <label class="flex items-center gap-1 text-[10px] text-[#9499a6]">
                     Czas(s):
@@ -602,7 +683,7 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-                <label class="flex items-center gap-1 text-[10px] text-[#9499a6]" title="Przesunięcie czasu po dodaniu klatki klawiszem K">
+                <label class="flex items-center gap-1 text-[10px] text-[#9499a6]" title="Przesuniecie czasu po dodaniu klatki klawiszem K">
                     Krok [K]:
                     <select id="keyStepSelect" class="h-[16px] px-1">
                         <option value="0">0.0s</option>
@@ -611,42 +692,35 @@
                         <option value="1.0">1.0s</option>
                     </select>
                 </label>
-                <button id="addKeyframeBtn" class="rm-btn rm-btn-blue h-[17px] px-2" title="Dodaj klatkę kluczową i przesuń czas (K)">
+                <button id="addKeyframeBtn" class="rm-btn rm-btn-blue h-[17px] px-2" title="Dodaj klatke kluczowa i przesun czas (K)">
                     + Klatka [K]
                 </button>
-                <button id="delKeyframeBtn" class="rm-btn rm-btn-danger h-[17px] px-1.5" title="Usuń zaznaczoną klatkę (Delete)">
-                    Usuń
+                <button id="delKeyframeBtn" class="rm-btn rm-btn-danger h-[17px] px-1.5" title="Usun zaznaczona klatke (Delete)">
+                    Usun
                 </button>
             </div>
         </div>
 
         <!-- Timeline Body: Left Transport & Tracks + Right Timecode Ruler & Needle -->
-        <div class="flex-1 flex min-h-0 overflow-hidden">
+        <div class="flex-1 flex min-h-0 min-w-0 overflow-hidden">
             <!-- Left Transport Controls & Track Labels -->
             <div class="w-[180px] bg-[#181a1f] border-r border-[#2b2f38] flex flex-col shrink-0">
-                <!-- Transport Buttons (|<  <<  Play  >>  >|) -->
                 <div class="h-[24px] px-1.5 bg-[#121316] border-b border-[#2b2f38] flex items-center justify-between gap-0.5 shrink-0">
-                    <button id="btnJumpStart" class="rm-btn flex-1 h-[18px] mono text-[10px]" title="Początek (00:00)">|&lt;</button>
+                    <button id="btnJumpStart" class="rm-btn flex-1 h-[18px] mono text-[10px]" title="Poczatek (00:00)">|&lt;</button>
                     <button id="btnStepBack" class="rm-btn flex-1 h-[18px] mono text-[10px]" title="Cofnij o 0.25s">&lt;&lt;</button>
-                    <button id="btnPlayPause" class="rm-btn rm-btn-blue flex-1 h-[18px] font-bold" title="Odtwórz / Pauza (Spacja)">&#9654;</button>
+                    <button id="btnPlayPause" class="rm-btn rm-btn-blue flex-1 h-[18px] font-bold" title="Odtworz / Pauza (Spacja)">&#9654;</button>
                     <button id="btnStepFwd" class="rm-btn flex-1 h-[18px] mono text-[10px]" title="Do przodu o 0.25s">&gt;&gt;</button>
                     <button id="btnJumpEnd" class="rm-btn flex-1 h-[18px] mono text-[10px]" title="Koniec">&gt;|</button>
                 </div>
 
-                <!-- Track Headers -->
-                <div id="tlTrackHeaders" class="flex-1 overflow-y-auto divide-y divide-[#2b2f38]">
-                    <!-- Per-character track labels -->
-                </div>
+                <div id="tlTrackHeaders" class="flex-1 overflow-y-auto divide-y divide-[#2b2f38]"></div>
             </div>
 
             <!-- Right Scrubber Ruler & Keyframe Lanes -->
-            <div id="tlScrollContainer" class="flex-1 overflow-x-auto overflow-y-auto relative bg-[#121316]">
+            <div id="tlScrollContainer" class="flex-1 min-w-0 overflow-x-auto overflow-y-auto relative bg-[#121316]">
                 <div id="tlCanvasInner" class="relative min-w-full h-full">
-                    <!-- 00:00, 00:01 Timecode Ruler -->
                     <div id="tlRuler" class="h-[24px] bg-[#181a1f] border-b border-[#3a3f4b] relative cursor-ew-resize select-none"></div>
-                    <!-- Keyframe Lanes -->
                     <div id="tlKeyframeLanes" class="divide-y divide-[#2b2f38] relative"></div>
-                    <!-- Crisp White Playhead Needle (ReplayMod Style) -->
                     <div id="tlPlayhead" class="absolute top-0 bottom-0 w-[1px] bg-white pointer-events-none z-30" style="left: 0px;">
                         <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-white -translate-x-[4.5px]"></div>
                     </div>
@@ -667,7 +741,7 @@
             <div class="space-y-2 text-[11px]">
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[10px] text-[#9499a6] mb-0.5">Rozdzielczość</label>
+                        <label class="block text-[10px] text-[#9499a6] mb-0.5">Rozdzielczosc</label>
                         <select id="expResSel" class="w-full px-1">
                             <option value="1280x720">1280x720 (720p)</option>
                             <option value="1920x1080" selected>1920x1080 (1080p)</option>
@@ -685,7 +759,7 @@
                 </div>
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" id="expHideGridChk" checked>
-                    <span>Ukryj siatkę pomocniczą na nagraniu</span>
+                    <span>Ukryj siatke pomocnicza na nagraniu</span>
                 </label>
 
                 <div id="expProgressWrap" class="hidden bg-[#121316] border border-[#2b2f38] p-2 space-y-1">
@@ -706,7 +780,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- CORE 3D ENGINE, UNDO/REDO, EDITABLE FLOOR & ANIMATION RUNTIME         -->
+    <!-- CORE 3D ENGINE, ALL MC 1.8.8 BLOCKS, MAP EDITOR & ANIMATION SYSTEM  -->
     <!-- ===================================================================== -->
     <script type="module">
         import * as THREE from 'three';
@@ -714,15 +788,159 @@
         import { TransformControls } from 'three/addons/controls/TransformControls.js';
 
         /**
-         * 1. APPLICATION STATE (STOPPED ON LOAD, GUI VISIBLE BY DEFAULT)
+         * 1. COMPLETE MINECRAFT 1.8.8 BLOCK CATALOG
+         */
+        const MC_188_BLOCKS = [
+            // Terrain, Dirt & Stone
+            { id: 1,  key: 'stone',              name: 'Kamien',             cat: 'terrain', colors: ['#7f7f7f', '#707070', '#8e8e8e', '#616161'] },
+            { id: 2,  key: 'grass_block',        name: 'Trawa',              cat: 'terrain', top: ['#5cbd38', '#4ea82e', '#6cd147'], sideTop: ['#5cbd38', '#4ea82e'], side: ['#7c583a', '#6b4a30', '#8a6445'], bottom: ['#7c583a', '#6b4a30'] },
+            { id: 3,  key: 'dirt',               name: 'Ziemia',             cat: 'terrain', colors: ['#7c583a', '#6b4a30', '#8a6445', '#5b3e27'] },
+            { id: 4,  key: 'coarse_dirt',        name: 'Jalowa ziemia',      cat: 'terrain', colors: ['#755236', '#593d27', '#876042', '#47301e'] },
+            { id: 5,  key: 'podzol',             name: 'Bielica (Podzol)',   cat: 'terrain', top: ['#8a5a2b', '#6e451e', '#9e6935'], side: ['#6e451e', '#573515', '#825428'], bottom: ['#7c583a', '#6b4a30'] },
+            { id: 6,  key: 'cobblestone',        name: 'Bruk',               cat: 'terrain', colors: ['#7a7a7a', '#5c5c5c', '#919191', '#474747'] },
+            { id: 7,  key: 'mossy_cobblestone',  name: 'Mszysty bruk',       cat: 'terrain', colors: ['#5d7852', '#4a6140', '#777a78', '#3c4f34'] },
+            { id: 8,  key: 'granite',            name: 'Granit',             cat: 'terrain', colors: ['#9a6a55', '#855844', '#ad7962', '#704837'] },
+            { id: 9,  key: 'polished_granite',   name: 'Szlif. granit',      cat: 'terrain', colors: ['#9e6d57', '#8d5e49', '#ad7b64', '#7d523f'] },
+            { id: 10, key: 'diorite',            name: 'Dioryt',             cat: 'terrain', colors: ['#bcbcbc', '#a8a8a8', '#cfcfcf', '#949494'] },
+            { id: 11, key: 'polished_diorite',   name: 'Szlif. dioryt',      cat: 'terrain', colors: ['#c4c4c4', '#b3b3b3', '#d4d4d4', '#a1a1a1'] },
+            { id: 12, key: 'andesite',           name: 'Andezyt',            cat: 'terrain', colors: ['#888c8d', '#767a7b', '#9a9e9f', '#65696a'] },
+            { id: 13, key: 'polished_andesite',  name: 'Szlif. andezyt',     cat: 'terrain', colors: ['#8e9294', '#7c8082', '#a1a5a6', '#6b6f70'] },
+            { id: 14, key: 'sand',               name: 'Piasek',             cat: 'terrain', colors: ['#dbd2a0', '#cfc591', '#e6ddb0', '#c2b782'] },
+            { id: 15, key: 'red_sand',           name: 'Czerwony piasek',    cat: 'terrain', colors: ['#bd5a28', '#a84c1e', '#cf6630', '#944118'] },
+            { id: 16, key: 'sandstone',          name: 'Piaskowiec',         cat: 'terrain', top: ['#dfd6a7', '#d1c794'], side: ['#d6cd9c', '#c4ba87', '#b5ab78'], bottom: ['#dfd6a7', '#d1c794'] },
+            { id: 17, key: 'red_sandstone',      name: 'Czerw. piaskowiec',  cat: 'terrain', top: ['#c45d2b', '#b05022'], side: ['#ba5625', '#a3481c', '#913e16'], bottom: ['#c45d2b', '#b05022'] },
+            { id: 18, key: 'gravel',             name: 'Zwir',               cat: 'terrain', colors: ['#85807e', '#6e6967', '#999492', '#595553'] },
+            { id: 19, key: 'clay',               name: 'Glina',              cat: 'terrain', colors: ['#9ea4b0', '#8d93a1', '#b0b6c2', '#7c8291'] },
+            { id: 20, key: 'snow_block',         name: 'Snieg',              cat: 'terrain', colors: ['#f0f8ff', '#e3effa', '#ffffff', '#d5e4f2'] },
+            { id: 21, key: 'mycelium',           name: 'Grzybnia',           cat: 'terrain', top: ['#7c5c75', '#694b62', '#8f6d88'], side: ['#7c583a', '#6b4a30'], bottom: ['#7c583a', '#6b4a30'] },
+            { id: 22, key: 'bedrock',            name: 'Skala macierzysta',  cat: 'terrain', colors: ['#4a4a4a', '#2e2e2e', '#636363', '#1c1c1c'] },
+            { id: 23, key: 'stone_bricks',       name: 'Kamienne cegly',     cat: 'terrain', colors: ['#7d7d7d', '#6b6b6b', '#8f8f8f', '#4f4f4f'], bricks: true },
+            { id: 24, key: 'mossy_stone_bricks', name: 'Mszyste cegly',      cat: 'terrain', colors: ['#637858', '#526648', '#788f6c', '#43543b'], bricks: true },
+            { id: 25, key: 'cracked_stone_bricks',name:'Spekane cegly',      cat: 'terrain', colors: ['#757575', '#5e5e5e', '#878787', '#424242'], bricks: true },
+            { id: 26, key: 'chiseled_stone_bricks',name:'Rzezbione cegly',   cat: 'terrain', colors: ['#7a7a7a', '#636363', '#919191', '#4a4a4a'] },
+            { id: 27, key: 'bricks',             name: 'Cegly',              cat: 'terrain', colors: ['#964b3b', '#803d2f', '#ab5947', '#b8b4ad'], bricks: true },
+
+            // Wood, Planks & Leaves
+            { id: 28, key: 'oak_log',            name: 'Pien debu',          cat: 'wood', top: ['#9e8050', '#876b3e', '#b0915e'], side: ['#6b5332', '#574226', '#7d633e'], bottom: ['#9e8050', '#876b3e'] },
+            { id: 29, key: 'spruce_log',         name: 'Pien swierku',       cat: 'wood', top: ['#735736', '#5e462a', '#876842'], side: ['#3b2714', '#2b1c0e', '#4d331b'], bottom: ['#735736', '#5e462a'] },
+            { id: 30, key: 'birch_log',          name: 'Pien brzozy',        cat: 'wood', top: ['#d9c79e', '#c2b088', '#ebd9b2'], side: ['#e6e4de', '#d1cfc9', '#383632'], bottom: ['#d9c79e', '#c2b088'] },
+            { id: 31, key: 'jungle_log',         name: 'Pien dzungli',       cat: 'wood', top: ['#9c7549', '#85623a', '#b38856'], side: ['#5e4923', '#4a3819', '#73592b'], bottom: ['#9c7549', '#85623a'] },
+            { id: 32, key: 'acacia_log',         name: 'Pien akacji',        cat: 'wood', top: ['#a85a32', '#8f4a27', '#bd683c'], side: ['#6b6661', '#54504c', '#7d7771'], bottom: ['#a85a32', '#8f4a27'] },
+            { id: 33, key: 'dark_oak_log',       name: 'Pien ciem. debu',    cat: 'wood', top: ['#472e17', '#382311', '#593a1e'], side: ['#2e1d0f', '#21140a', '#3d2715'], bottom: ['#472e17', '#382311'] },
+            { id: 34, key: 'oak_planks',         name: 'Deski debowe',       cat: 'wood', colors: ['#a2824e', '#8e7040', '#b5935b', '#735930'], planks: true },
+            { id: 35, key: 'spruce_planks',      name: 'Deski swierkowe',    cat: 'wood', colors: ['#735432', '#614628', '#85623c', '#4d361d'], planks: true },
+            { id: 36, key: 'birch_planks',       name: 'Deski brzozowe',     cat: 'wood', colors: ['#d6c185', '#c4af74', '#e3d096', '#ab965c'], planks: true },
+            { id: 37, key: 'jungle_planks',      name: 'Deski dzungli',      cat: 'wood', colors: ['#9e6d4b', '#8a5d3e', '#b37d56', '#704a30'], planks: true },
+            { id: 38, key: 'acacia_planks',      name: 'Deski akacjowe',     cat: 'wood', colors: ['#b05c2b', '#994e22', '#c76a34', '#7d3e19'], planks: true },
+            { id: 39, key: 'dark_oak_planks',    name: 'Deski ciem. debu',   cat: 'wood', colors: ['#422b15', '#362210', '#52361c', '#261709'], planks: true },
+            { id: 40, key: 'oak_leaves',         name: 'Liscie debu',        cat: 'wood', colors: ['#488224', '#396b1b', '#58992f', '#2b5412'], transparent: true, opacity: 0.92 },
+            { id: 41, key: 'spruce_leaves',      name: 'Liscie swierku',     cat: 'wood', colors: ['#3b633b', '#2d4f2d', '#497849', '#203b20'], transparent: true, opacity: 0.92 },
+            { id: 42, key: 'birch_leaves',       name: 'Liscie brzozy',      cat: 'wood', colors: ['#688f45', '#557835', '#7ca654', '#446129'], transparent: true, opacity: 0.92 },
+            { id: 43, key: 'jungle_leaves',      name: 'Liscie dzungli',     cat: 'wood', colors: ['#3b7d1b', '#2d6313', '#4b9626', '#214d0c'], transparent: true, opacity: 0.92 },
+            { id: 44, key: 'acacia_leaves',      name: 'Liscie akacji',      cat: 'wood', colors: ['#4a8c27', '#3b731d', '#5ba334', '#2c5914'], transparent: true, opacity: 0.92 },
+            { id: 45, key: 'dark_oak_leaves',    name: 'Liscie ciem. debu',  cat: 'wood', colors: ['#387518', '#2a5c10', '#488f22', '#1e450b'], transparent: true, opacity: 0.92 },
+
+            // Ores & Mineral Blocks
+            { id: 46, key: 'coal_ore',           name: 'Ruda wegla',         cat: 'ores', colors: ['#7d7d7d', '#6e6e6e', '#242424', '#141414'] },
+            { id: 47, key: 'iron_ore',           name: 'Ruda zelaza',        cat: 'ores', colors: ['#7d7d7d', '#6e6e6e', '#cfa687', '#b58969'] },
+            { id: 48, key: 'gold_ore',           name: 'Ruda zlota',         cat: 'ores', colors: ['#7d7d7d', '#6e6e6e', '#f5cb38', '#d9ad1c'] },
+            { id: 49, key: 'lapis_ore',          name: 'Ruda lazurytu',      cat: 'ores', colors: ['#7d7d7d', '#6e6e6e', '#2653b8', '#1b3e8f'] },
+            { id: 50, key: 'redstone_ore',       name: 'Ruda redstone',      cat: 'ores', colors: ['#7d7d7d', '#6e6e6e', '#c91818', '#8f0c0c'] },
+            { id: 51, key: 'diamond_ore',        name: 'Ruda diamentu',      cat: 'ores', colors: ['#7d7d7d', '#6e6e6e', '#5ce6e6', '#35bfbf'] },
+            { id: 52, key: 'emerald_ore',        name: 'Ruda szmaragdu',     cat: 'ores', colors: ['#7d7d7d', '#6e6e6e', '#2be062', '#17b045'] },
+            { id: 53, key: 'quartz_ore',         name: 'Kwarc z Netheru',    cat: 'ores', colors: ['#8a2626', '#731d1d', '#ede6dc', '#d4cbc0'] },
+            { id: 54, key: 'coal_block',         name: 'Blok wegla',         cat: 'ores', colors: ['#212121', '#171717', '#2e2e2e', '#0f0f0f'] },
+            { id: 55, key: 'iron_block',         name: 'Blok zelaza',        cat: 'ores', colors: ['#dcdcdc', '#c4c4c4', '#ededed', '#a8a8a8'] },
+            { id: 56, key: 'gold_block',         name: 'Blok zlota',         cat: 'ores', colors: ['#f7d53b', '#e3be22', '#ffe66d', '#c7a414'] },
+            { id: 57, key: 'lapis_block',        name: 'Blok lazurytu',      cat: 'ores', colors: ['#1f48a8', '#173885', '#2e5ec9', '#112a66'] },
+            { id: 58, key: 'redstone_block',     name: 'Blok redstone',      cat: 'ores', colors: ['#b81414', '#960d0d', '#d92121', '#730707'] },
+            { id: 59, key: 'diamond_block',      name: 'Blok diamentu',      cat: 'ores', colors: ['#5ce6e6', '#42cfcf', '#8af5f5', '#2eb3b3'] },
+            { id: 60, key: 'emerald_block',      name: 'Blok szmaragdu',     cat: 'ores', colors: ['#28db5e', '#1ab84a', '#4cf27d', '#119438'] },
+            { id: 61, key: 'quartz_block',       name: 'Blok kwarcu',        cat: 'ores', colors: ['#ebe5db', '#dcd5ca', '#f7f3ed', '#c7bfb2'] },
+
+            // 16 Wools & 16 Stained Clay (Terracotta in 1.8.8)
+            { id: 62, key: 'white_wool',         name: 'Biala welna',        cat: 'wool', colors: ['#e9ecec', '#dce0e0', '#f5f7f7', '#c7cccc'] },
+            { id: 63, key: 'orange_wool',        name: 'Pomarancz. welna',   cat: 'wool', colors: ['#ea7e35', '#d16b24', '#f7944d', '#b55817'] },
+            { id: 64, key: 'magenta_wool',       name: 'Karmazynowa welna',  cat: 'wool', colors: ['#be49c9', '#a637b0', '#d462de', '#8c2996'] },
+            { id: 65, key: 'light_blue_wool',    name: 'Jasnonieb. welna',   cat: 'wool', colors: ['#6387d2', '#4e72bd', '#7ca0eb', '#3b5ba1'] },
+            { id: 66, key: 'yellow_wool',        name: 'Zolta welna',        cat: 'wool', colors: ['#e3c62b', '#c9ad18', '#f5da42', '#ab910e'] },
+            { id: 67, key: 'lime_wool',          name: 'Limonkowa welna',    cat: 'wool', colors: ['#6fb825', '#5b9e19', '#87d13b', '#47820e'] },
+            { id: 68, key: 'pink_wool',          name: 'Rozowa welna',       cat: 'wool', colors: ['#e382a3', '#c96b8b', '#f59ab9', '#ad5573'] },
+            { id: 69, key: 'gray_wool',          name: 'Szara welna',        cat: 'wool', colors: ['#42464a', '#33363a', '#54595e', '#24272a'] },
+            { id: 70, key: 'light_gray_wool',    name: 'Jasnoszara welna',   cat: 'wool', colors: ['#9ba1a1', '#858c8c', '#b0b8b8', '#707575'] },
+            { id: 71, key: 'cyan_wool',          name: 'Cyjanowa welna',     cat: 'wool', colors: ['#2e798f', '#226375', '#3e91a8', '#174e5e'] },
+            { id: 72, key: 'purple_wool',        name: 'Fioletowa welna',    cat: 'wool', colors: ['#7d3ab8', '#672b9e', '#934fd1', '#521e82'] },
+            { id: 73, key: 'blue_wool',          name: 'Niebieska welna',    cat: 'wool', colors: ['#2e3fa8', '#22308c', '#4053c4', '#17226e'] },
+            { id: 74, key: 'brown_wool',         name: 'Brazowa welna',      cat: 'wool', colors: ['#5c3921', '#472b17', '#73492c', '#331e0f'] },
+            { id: 75, key: 'green_wool',         name: 'Zielona welna',      cat: 'wool', colors: ['#3b5422', '#2c4017', '#4d6e2e', '#1e2e0e'] },
+            { id: 76, key: 'red_wool',           name: 'Czerwona welna',     cat: 'wool', colors: ['#9e2824', '#821d1a', '#ba3632', '#661411'] },
+            { id: 77, key: 'black_wool',         name: 'Czarna welna',       cat: 'wool', colors: ['#1a1b1e', '#111214', '#26282c', '#0a0b0c'] },
+
+            { id: 78, key: 'white_clay',         name: 'Biala glina',        cat: 'wool', colors: ['#d1b2a1', '#bd9d8c', '#e3c6b6', '#a68776'] },
+            { id: 79, key: 'orange_clay',        name: 'Pomarancz. glina',   cat: 'wool', colors: ['#a15325', '#8a441b', '#b86332', '#733713'] },
+            { id: 80, key: 'magenta_clay',       name: 'Karmazynowa glina',  cat: 'wool', colors: ['#96586e', '#80485c', '#ad6a82', '#693849'] },
+            { id: 81, key: 'light_blue_clay',    name: 'Jasnonieb. glina',   cat: 'wool', colors: ['#706d8a', '#5d5a75', '#8480a1', '#4a4761'] },
+            { id: 82, key: 'yellow_clay',        name: 'Zolta glina',        cat: 'wool', colors: ['#b88425', '#9e701b', '#cf9834', '#855c12'] },
+            { id: 83, key: 'lime_clay',          name: 'Limonkowa glina',    cat: 'wool', colors: ['#677535', '#556129', '#7a8a42', '#444f1e'] },
+            { id: 84, key: 'pink_clay',          name: 'Rozowa glina',       cat: 'wool', colors: ['#a14e4e', '#8a3e3e', '#b85e5e', '#733030'] },
+            { id: 85, key: 'gray_clay',          name: 'Szara glina',        cat: 'wool', colors: ['#3b3634', '#2b2725', '#4d4644', '#1f1b1a'] },
+            { id: 86, key: 'light_gray_clay',    name: 'Jasnoszara glina',   cat: 'wool', colors: ['#876b62', '#735951', '#9c7d73', '#5c463f'] },
+            { id: 87, key: 'cyan_clay',          name: 'Cyjanowa glina',     cat: 'wool', colors: ['#575b5c', '#45484a', '#696e70', '#343738'] },
+            { id: 88, key: 'purple_clay',        name: 'Fioletowa glina',    cat: 'wool', colors: ['#754658', '#613747', '#8a556a', '#4d2937'] },
+            { id: 89, key: 'blue_clay',          name: 'Niebieska glina',    cat: 'wool', colors: ['#4c3e5c', '#3c304a', '#5e4d73', '#2e2438'] },
+            { id: 90, key: 'brown_clay',         name: 'Brazowa glina',      cat: 'wool', colors: ['#4d3323', '#3b2619', '#61412e', '#2b1b11'] },
+            { id: 91, key: 'green_clay',         name: 'Zielona glina',      cat: 'wool', colors: ['#4c542e', '#3b4222', '#5e6939', '#2c3318'] },
+            { id: 92, key: 'red_clay',           name: 'Czerwona glina',     cat: 'wool', colors: ['#8f3d2e', '#783023', '#a64a3a', '#5e2318'] },
+            { id: 93, key: 'black_clay',         name: 'Czarna glina',       cat: 'wool', colors: ['#261c19', '#1a1210', '#362723', '#120c0a'] },
+
+            // Glass, Water, Ice & Transparent
+            { id: 94,  key: 'glass',             name: 'Szklo',              cat: 'glass', colors: ['#c6e7f5', '#ffffff', '#9dd0e6'], transparent: true, opacity: 0.45, glass: true },
+            { id: 95,  key: 'white_stained_glass',name: 'Biale szklo',        cat: 'glass', colors: ['#ffffff', '#e2e8f0'], transparent: true, opacity: 0.52, glass: true },
+            { id: 96,  key: 'red_stained_glass',  name: 'Czerwone szklo',     cat: 'glass', colors: ['#ef4444', '#dc2626'], transparent: true, opacity: 0.55, glass: true },
+            { id: 97,  key: 'blue_stained_glass', name: 'Niebieskie szklo',   cat: 'glass', colors: ['#3b82f6', '#2563eb'], transparent: true, opacity: 0.55, glass: true },
+            { id: 98,  key: 'yellow_stained_glass',name:'Zolte szklo',        cat: 'glass', colors: ['#eab308', '#ca8a04'], transparent: true, opacity: 0.55, glass: true },
+            { id: 99,  key: 'lime_stained_glass', name: 'Limonkowe szklo',    cat: 'glass', colors: ['#84cc16', '#65a30d'], transparent: true, opacity: 0.55, glass: true },
+            { id: 100, key: 'water',             name: 'Woda',               cat: 'glass', colors: ['#2b59c3', '#3567d6', '#2249a3', '#4275e3'], transparent: true, opacity: 0.72 },
+            { id: 101, key: 'ice',               name: 'Lod',                cat: 'glass', colors: ['#91c7f2', '#7ab8eb', '#a8d5f7', '#67a6db'], transparent: true, opacity: 0.82 },
+            { id: 102, key: 'packed_ice',        name: 'Zbity lod',          cat: 'glass', colors: ['#78b4e8', '#62a1d9', '#8ec4f5', '#4e8cc4'], transparent: true, opacity: 0.92 },
+            { id: 103, key: 'slime_block',       name: 'Blok szlamu',        cat: 'glass', colors: ['#74ba5b', '#5ea347', '#89cf71', '#4a8736'], transparent: true, opacity: 0.85 },
+
+            // Utility, Nether & End
+            { id: 104, key: 'crafting_table',    name: 'Stol rzemieslniczy', cat: 'utility', top: ['#a2824e', '#8e7040'], side: ['#8e7040', '#a2824e', '#6b512a'], bottom: ['#a2824e', '#8e7040'] },
+            { id: 105, key: 'furnace',           name: 'Piec',               cat: 'utility', top: ['#7a7a7a', '#636363'], side: ['#7a7a7a', '#5c5c5c', '#8c8c8c'], bottom: ['#7a7a7a', '#636363'] },
+            { id: 106, key: 'bookshelf',         name: 'Biblioteczka',       cat: 'utility', top: ['#a2824e', '#8e7040'], side: ['#8c3827', '#6e281a', '#a2824e'], bottom: ['#a2824e', '#8e7040'] },
+            { id: 107, key: 'tnt',               name: 'TNT',                cat: 'utility', top: ['#c9a98b', '#b59374'], side: ['#db3b2e', '#e8e6e1', '#b5281d'], bottom: ['#c9a98b', '#b59374'] },
+            { id: 108, key: 'glowstone',         name: 'Jasnoglaz',          cat: 'utility', colors: ['#f5c564', '#e0a943', '#ffe08a', '#c48d2b'] },
+            { id: 109, key: 'sea_lantern',       name: 'Latarnia morska',    cat: 'utility', colors: ['#b8e8e0', '#8fd1c7', '#dcf7f2', '#70b8ad'] },
+            { id: 110, key: 'prismarine',        name: 'Pryzmaryn',          cat: 'utility', colors: ['#5b948c', '#487a73', '#6fab9e', '#38635d'] },
+            { id: 111, key: 'obsidian',          name: 'Obsydian',           cat: 'utility', colors: ['#161124', '#231b38', '#0e0a17', '#332652'] },
+            { id: 112, key: 'netherrack',        name: 'Netherrack',         cat: 'utility', colors: ['#752a2a', '#5e1e1e', '#8c3737', '#471414'] },
+            { id: 113, key: 'soul_sand',         name: 'Piasek dusz',        cat: 'utility', colors: ['#594335', '#473428', '#6e5444', '#36261c'] },
+            { id: 114, key: 'nether_bricks',     name: 'Cegly z Netheru',    cat: 'utility', colors: ['#36181c', '#260f12', '#472126', '#1a090b'], bricks: true },
+            { id: 115, key: 'end_stone',         name: 'Kamien Kresu',       cat: 'utility', colors: ['#e3dba8', '#cfc691', '#f0e8b8', '#b8af7b'] },
+            { id: 116, key: 'hay_block',         name: 'Snopek siana',       cat: 'utility', top: ['#c7a324', '#ad8b15'], side: ['#d4b02c', '#b59319', '#e3c13b'], bottom: ['#c7a324', '#ad8b15'] },
+            { id: 117, key: 'melon',             name: 'Arbuz',              cat: 'utility', top: ['#91b52b', '#7a9c1e'], side: ['#5c8c22', '#456e16', '#72ab2c'], bottom: ['#91b52b', '#7a9c1e'] },
+            { id: 118, key: 'pumpkin',           name: 'Dynia',              cat: 'utility', top: ['#c76e1c', '#ad5b10'], side: ['#d97b21', '#ba6414', '#eb8b2d'], bottom: ['#c76e1c', '#ad5b10'] },
+            { id: 119, key: 'sponge',            name: 'Gabka',              cat: 'utility', colors: ['#d6c945', '#bfb230', '#e8db56', '#a69a21'] }
+        ];
+
+        const BLOCK_BY_KEY = new Map();
+        const BLOCK_BY_ID = new Map();
+        for (const b of MC_188_BLOCKS) {
+            BLOCK_BY_KEY.set(b.key, b);
+            BLOCK_BY_ID.set(b.id, b);
+        }
+
+        /**
+         * 2. APPLICATION STATE
          */
         const state = {
-            mode: 'anim', // 'anim' | 'map'
+            mode: 'anim', // 'anim' | 'world'
             guiVisible: true,
 
             characters: [],
             selectedCharId: null,
-            selectedBone: 'root', // 'root' = whole character move, or limb name
+            selectedBone: 'root',
             clipboardPose: null,
 
             // Air Camera Rig & Live Preview
@@ -735,7 +953,7 @@
                 pitch: -18
             },
 
-            // Timeline (strictly stopped on startup)
+            // Timeline
             currentTime: 0.0,
             duration: 10.0,
             isPlaying: false,
@@ -744,38 +962,45 @@
             pxPerSec: 90,
 
             // Gizmo & Scene
-            gizmoMode: 'translate', // 'translate' when root selected, 'rotate' when limb selected
+            gizmoMode: 'translate',
             gizmoVisible: true,
             bgMode: 'solid',
             bgColor: '#15171c',
             bgImageTex: null,
 
-            // Editable Voxel Floor & Map (Minecraft 26.2)
-            mapTool: 'place', // 'place' | 'erase'
-            selectedBlock: 'grass_block',
-            blockSearch: '',
-            voxels: new Map(), // "x,y,z" -> { x, y, z, type, mesh }
+            // 1.8.8 Interactive Block Map State
+            boardSize: 32, // 16 or 32 (centered around X: -size/2..size/2-1, Z: -size/2..size/2-1)
+            boardBlocks: new Map(),
+            mapTool: 'place', // 'place' | 'paint' | 'remove'
+            selectedBlockKey: 'grass_block',
+            buildPlaneY: 0,
+            stackOnBlock: true,
+            // Custom Texture Pack State (Old Default 1.13.2 style + biome tinting)
+            customTextures: new Map(), // normalized texture name -> HTMLCanvasElement
+            biomeGrassTint: '#79b859',
+            biomeFoliageTint: '#599c2c',
+            texturePackName: 'Old Default (1.13.2)',
 
             // Undo / Redo History
             undoStack: [],
             redoStack: [],
-            maxHistory: 50,
+            maxHistory: 45,
 
             isExporting: false
         };
 
         const BONE_NAMES = {
-            root: 'Cała postać',
-            head: 'Głowa',
-            torso: 'Tułów',
-            rightArm: 'Prawa ręka',
-            leftArm: 'Lewa ręka',
+            root: 'Cala postac',
+            head: 'Glowa',
+            torso: 'Tulow',
+            rightArm: 'Prawa reka',
+            leftArm: 'Lewa reka',
             rightLeg: 'Prawa noga',
             leftLeg: 'Lewa noga'
         };
 
         /**
-         * 2. THREE.JS SCENE, CAMERA & RENDERER
+         * 3. THREE.JS SCENE, CAMERA, LIGHTING, BUILD PLANE & AIR CAMERA RIG
          */
         const viewportArea = document.getElementById('viewportArea');
         const viewportCanvas = document.getElementById('viewportCanvas');
@@ -783,26 +1008,30 @@
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(state.bgColor);
 
-        const camera = new THREE.PerspectiveCamera(45, viewportArea.clientWidth / viewportArea.clientHeight, 0.1, 300);
-        camera.position.set(5.5, 4.5, 6.8);
+        const initialW = Math.max(1, viewportArea.clientWidth || window.innerWidth - 276);
+        const initialH = Math.max(1, viewportArea.clientHeight || window.innerHeight - 183);
+
+        const camera = new THREE.PerspectiveCamera(45, initialW / initialH, 0.1, 450);
+        camera.position.set(7.5, 6.2, 9.5);
 
         const renderer = new THREE.WebGLRenderer({
             canvas: viewportCanvas,
             antialias: true,
             preserveDrawingBuffer: true
         });
-        renderer.setSize(viewportArea.clientWidth, viewportArea.clientHeight);
+        renderer.setSize(initialW, initialH, false);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         const orbitControls = new OrbitControls(camera, renderer.domElement);
-        orbitControls.target.set(0, 1.4, 0);
+        orbitControls.target.set(0, 1.2, 0);
         orbitControls.enableDamping = true;
         orbitControls.dampingFactor = 0.08;
+        orbitControls.enablePan = false;
         orbitControls.update();
 
-        // Air Camera Rig (3D Body + Frustum Cone in mid-air)
+        // Air Camera Rig
         const airCameraRig = new THREE.Group();
         airCameraRig.position.set(...state.airCam.pos);
 
@@ -821,7 +1050,6 @@
         airCamLens.userData = { isAirCam: true };
         airCameraRig.add(airCamLens);
 
-        // Frustum wire pyramid pointing along -Z
         const fz = -1.6, fw = 0.75, fh = 0.45;
         const frustumPts = [
             new THREE.Vector3(0, 0, -0.35), new THREE.Vector3(-fw, fh, fz),
@@ -886,7 +1114,6 @@
             const isAir = viewMode === 'air';
             document.getElementById('camViewFreeBtn').classList.toggle('rm-btn-active', !isAir);
             document.getElementById('camViewAirBtn').classList.toggle('rm-btn-active', isAir);
-            // Orbit controls work naturally in free mode; when looking through air camera, keep gizmo usable to move camera live
             orbitControls.enabled = !isAir && !transformControls.dragging;
             if (isAir) {
                 selectAirCameraForMove();
@@ -896,7 +1123,7 @@
 
         function getActiveRenderCamera() {
             if (state.activeCameraMode === 'air') {
-                const tempCam = new THREE.PerspectiveCamera(55, camera.aspect, 0.1, 300);
+                const tempCam = new THREE.PerspectiveCamera(55, camera.aspect, 0.1, 450);
                 airCameraRig.updateMatrixWorld(true);
                 tempCam.position.setFromMatrixPosition(airCameraRig.matrixWorld);
                 tempCam.quaternion.setFromRotationMatrix(airCameraRig.matrixWorld);
@@ -906,7 +1133,7 @@
             return camera;
         }
 
-        // Transform Gizmo (Supports Whole-Skin Movement, Air Camera Movement & Limb Rotation)
+        // Transform Gizmo
         const transformControls = new TransformControls(camera, renderer.domElement);
         transformControls.setMode('translate');
         transformControls.setSpace('local');
@@ -932,40 +1159,861 @@
         });
 
         // Lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
         scene.add(ambientLight);
 
-        const sunLight = new THREE.DirectionalLight(0xffffff, 1.3);
-        sunLight.position.set(8, 14, 8);
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1.35);
+        sunLight.position.set(12, 24, 10);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.width = 2048;
         sunLight.shadow.mapSize.height = 2048;
         sunLight.shadow.camera.near = 0.5;
-        sunLight.shadow.camera.far = 50;
-        const b = 14;
-        sunLight.shadow.camera.left = -b;
-        sunLight.shadow.camera.right = b;
-        sunLight.shadow.camera.top = b;
-        sunLight.shadow.camera.bottom = -b;
+        sunLight.shadow.camera.far = 90;
+        const sb = 24;
+        sunLight.shadow.camera.left = -sb;
+        sunLight.shadow.camera.right = sb;
+        sunLight.shadow.camera.top = sb;
+        sunLight.shadow.camera.bottom = -sb;
         sunLight.shadow.bias = -0.0005;
         scene.add(sunLight);
 
-        // Floor Grid Helper (placed at Y = 1.001, top of the editable floor blocks)
-        const gridHelper = new THREE.GridHelper(24, 24, 0x475569, 0x262a33);
-        gridHelper.position.y = 1.002;
+        // Helper Grid & Invisible Raycast Build Plane
+        let gridHelper = new THREE.GridHelper(32, 32, 0x475569, 0x262a33);
+        gridHelper.position.y = 0.002;
         scene.add(gridHelper);
 
-        // Base Reference Plane at Y = 0 so players can place blocks even if they dig through the entire floor
-        const baseVoidPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(32, 32),
-            new THREE.MeshBasicMaterial({ visible: false })
+        const buildPlaneGeo = new THREE.PlaneGeometry(64, 64);
+        buildPlaneGeo.rotateX(-Math.PI / 2);
+        const buildPlaneMat = new THREE.MeshBasicMaterial({ visible: false });
+        const buildPlaneMesh = new THREE.Mesh(buildPlaneGeo, buildPlaneMat);
+        buildPlaneMesh.position.y = 0;
+        scene.add(buildPlaneMesh);
+
+        // Hover Wireframe Highlight on Board
+        const hoverBox = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01, 1.01, 1.01)),
+            new THREE.LineBasicMaterial({ color: 0x3b82f6 })
         );
-        baseVoidPlane.rotation.x = -Math.PI / 2;
-        baseVoidPlane.position.y = 0;
-        scene.add(baseVoidPlane);
+        hoverBox.visible = false;
+        scene.add(hoverBox);
+
+        // World / Board Container Group
+        const worldGroup = new THREE.Group();
+        scene.add(worldGroup);
 
         /**
-         * 3. UNDO / REDO HISTORY SYSTEM (CTRL+Z / CTRL+Y)
+         * 4. TEXTURE PACK (.ZIP / .PNG) + OLD DEFAULT 1.13.2 TEXTURES & BIOME TINT
+         */
+        const resolvedBlockMaterials = new Map();
+
+        function isGrayscaleCanvas(canvas) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const data = ctx.getImageData(0, 0, w, h).data;
+            let maxDiff = 0;
+            let opaqueSamples = 0;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const a = data[i + 3];
+                if (a < 24) continue;
+                opaqueSamples++;
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                const diff = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+                if (diff > maxDiff) maxDiff = diff;
+            }
+
+            // Grayscale textures from Minecraft packs (grass_top, leaves, etc.) have nearly equal R, G, B
+            return opaqueSamples > 0 && maxDiff <= 14;
+        }
+
+        function applyTintToCanvas(sourceCanvas, hexColor) {
+            const c = document.createElement('canvas');
+            c.width = sourceCanvas.width;
+            c.height = sourceCanvas.height;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(sourceCanvas, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, c.width, c.height);
+            const px = imgData.data;
+            const tintCol = new THREE.Color(hexColor || '#79b859');
+            const tr = Math.round(tintCol.r * 255);
+            const tg = Math.round(tintCol.g * 255);
+            const tb = Math.round(tintCol.b * 255);
+
+            for (let i = 0; i < px.length; i += 4) {
+                if (px[i + 3] === 0) continue;
+                px[i] = Math.min(255, Math.round((px[i] * tr) / 255));
+                px[i + 1] = Math.min(255, Math.round((px[i + 1] * tg) / 255));
+                px[i + 2] = Math.min(255, Math.round((px[i + 2] * tb) / 255));
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return c;
+        }
+
+        function sampleBiomeColorFromMap(mapCanvas, uRatio = 0.45, vRatio = 0.55) {
+            try {
+                const ctx = mapCanvas.getContext('2d');
+                const x = Math.max(0, Math.min(mapCanvas.width - 1, Math.floor(mapCanvas.width * uRatio)));
+                const y = Math.max(0, Math.min(mapCanvas.height - 1, Math.floor(mapCanvas.height * vRatio)));
+                const d = ctx.getImageData(x, y, 1, 1).data;
+                if (d[3] > 10) {
+                    return '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function shouldTintBlockFace(blockKey, faceRole) {
+            if (blockKey === 'grass_block' && (faceRole === 'top' || faceRole === 'sideOverlay')) return 'grass';
+            if (blockKey === 'podzol' && faceRole === 'top') return 'grass';
+            if (blockKey.endsWith('_leaves')) return 'foliage';
+            return null;
+        }
+
+        function paintProceduralCanvas(def, seedBase) {
+            const c = document.createElement('canvas');
+            c.width = 16;
+            c.height = 16;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+
+            let s = seedBase || 17;
+            const rnd = () => {
+                s = (s * 16807) % 2147483647;
+                return (s - 1) / 2147483646;
+            };
+
+            // Old Default (1.13.2) has crisp, classic contrast and subtle grain
+            const palette = def.colors || ['#7e7e7e', '#696969', '#919191', '#565656'];
+
+            if (def.glass) {
+                ctx.clearRect(0, 0, 16, 16);
+                ctx.fillStyle = palette[0] || '#c6e7f5';
+                ctx.globalAlpha = 0.22;
+                ctx.fillRect(0, 0, 16, 16);
+                ctx.globalAlpha = 0.92;
+                ctx.strokeStyle = palette[0] || '#e8f7fc';
+                ctx.strokeRect(0.5, 0.5, 15, 15);
+                ctx.globalAlpha = 1;
+                return c;
+            }
+
+            if (def.planks) {
+                for (let y = 0; y < 16; y++) {
+                    for (let x = 0; x < 16; x++) {
+                        ctx.fillStyle = (y % 4 === 0) ? (palette[3] || '#594222') : palette[Math.floor(rnd() * Math.min(3, palette.length))];
+                        ctx.fillRect(x, y, 1, 1);
+                    }
+                }
+                return c;
+            }
+
+            if (def.bricks) {
+                ctx.fillStyle = palette[3] || '#b8b4ad';
+                ctx.fillRect(0, 0, 16, 16);
+                for (let row = 0; row < 4; row++) {
+                    const y = row * 4;
+                    const off = (row % 2) * 4;
+                    for (let col = -1; col < 3; col++) {
+                        ctx.fillStyle = palette[Math.floor(rnd() * Math.min(3, palette.length))];
+                        ctx.fillRect(col * 8 + off + 1, y + 1, 7, 3);
+                    }
+                }
+                return c;
+            }
+
+            for (let y = 0; y < 16; y++) {
+                for (let x = 0; x < 16; x++) {
+                    ctx.fillStyle = palette[Math.floor(rnd() * Math.min(3, palette.length))];
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+            return c;
+        }
+
+        function findCustomTexture(candidates) {
+            for (const cand of candidates) {
+                if (!cand) continue;
+                const key = cand.toLowerCase().replace(/\.png$/, '');
+                if (state.customTextures.has(key)) {
+                    return state.customTextures.get(key);
+                }
+            }
+            return null;
+        }
+
+        function prepareTintedFaceCanvas(rawCanvas, blockKey, faceRole) {
+            if (!rawCanvas) return null;
+            const tintKind = shouldTintBlockFace(blockKey, faceRole);
+            if (!tintKind) return rawCanvas;
+
+            // Always tint grayscale textures; if Old_Default_1.13.2 provides a grayscale grass_top/leaves texture, colorize it cleanly
+            if (isGrayscaleCanvas(rawCanvas) || blockKey === 'grass_block' || blockKey.endsWith('_leaves')) {
+                const tintHex = tintKind === 'grass' ? state.biomeGrassTint : state.biomeFoliageTint;
+                return applyTintToCanvas(rawCanvas, tintHex);
+            }
+            return rawCanvas;
+        }
+
+        function canvasToNearestTexture(canvas) {
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.magFilter = THREE.NearestFilter;
+            tex.minFilter = THREE.NearestFilter;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function getResolvedBlockMaterial(blockKey) {
+            const cacheKey = `${blockKey}|${state.biomeGrassTint}|${state.biomeFoliageTint}`;
+            if (resolvedBlockMaterials.has(cacheKey)) {
+                return resolvedBlockMaterials.get(cacheKey);
+            }
+
+            const def = BLOCK_BY_KEY.get(blockKey) || {
+                key: blockKey,
+                colors: ['#7f7f7f', '#6b6b6b', '#919191', '#595959']
+            };
+
+            const seed = hashString(blockKey) || 19;
+            const isTransparent = Boolean(def.transparent);
+            const opacity = def.opacity !== undefined ? def.opacity : 1.0;
+
+            const topCustom = findCustomTexture([
+                `${blockKey}_top`,
+                blockKey === 'grass_block' ? 'grass_block_top' : null,
+                blockKey === 'grass_block' ? 'grass_top' : null,
+                blockKey.endsWith('_log') ? `log_${blockKey.replace('_log', '')}_top` : null,
+                blockKey === 'dark_oak_log' ? 'log_big_oak_top' : null,
+                blockKey
+            ]);
+
+            const sideCustom = findCustomTexture([
+                `${blockKey}_side`,
+                blockKey === 'grass_block' ? 'grass_block_side' : null,
+                blockKey === 'grass_block' ? 'grass_side' : null,
+                blockKey.endsWith('_log') ? `log_${blockKey.replace('_log', '')}` : null,
+                blockKey === 'dark_oak_log' ? 'log_big_oak' : null,
+                blockKey
+            ]);
+
+            const bottomCustom = findCustomTexture([
+                `${blockKey}_bottom`,
+                blockKey === 'grass_block' ? 'dirt' : null,
+                topCustom ? `${blockKey}_top` : null,
+                blockKey
+            ]);
+
+            const singleCustom = findCustomTexture([
+                blockKey,
+                blockKey.endsWith('_planks') ? `planks_${blockKey.replace('_planks', '')}` : null,
+                blockKey === 'dark_oak_planks' ? 'planks_big_oak' : null,
+                blockKey.endsWith('_leaves') ? `leaves_${blockKey.replace('_leaves', '')}` : null,
+                blockKey === 'dark_oak_leaves' ? 'leaves_big_oak' : null,
+                blockKey.endsWith('_wool') ? `wool_colored_${blockKey.replace('_wool', '')}` : null
+            ]);
+
+            let mat;
+            if (topCustom || sideCustom || (def.top && def.side)) {
+                let topCanvas = topCustom || paintProceduralCanvas({ ...def, colors: def.top || def.colors }, seed + 1);
+                topCanvas = prepareTintedFaceCanvas(topCanvas, blockKey, 'top');
+
+                let botCanvas = bottomCustom || paintProceduralCanvas({ ...def, colors: def.bottom || def.top || def.colors }, seed + 2);
+                botCanvas = prepareTintedFaceCanvas(botCanvas, blockKey, 'bottom');
+
+                let sideCanvas = sideCustom;
+                if (!sideCanvas) {
+                    sideCanvas = paintProceduralCanvas({ ...def, colors: def.side || def.colors }, seed + 3);
+                    if (def.sideTop) {
+                        const sctx = sideCanvas.getContext('2d');
+                        const grassTopTint = blockKey === 'grass_block' ? state.biomeGrassTint : def.sideTop[0];
+                        for (let x = 0; x < 16; x++) {
+                            const h = 2 + Math.floor(((x * 7 + seed) % 5) / 2);
+                            for (let y = 0; y < h; y++) {
+                                sctx.fillStyle = blockKey === 'grass_block'
+                                    ? grassTopTint
+                                    : def.sideTop[(x + y) % def.sideTop.length];
+                                sctx.fillRect(x, y, 1, 1);
+                            }
+                        }
+                    }
+                } else {
+                    sideCanvas = prepareTintedFaceCanvas(sideCanvas, blockKey, 'side');
+                }
+
+                const topMat = new THREE.MeshStandardMaterial({
+                    map: canvasToNearestTexture(topCanvas),
+                    roughness: 0.85,
+                    metalness: 0.05,
+                    transparent: isTransparent,
+                    opacity
+                });
+                const sideMat = new THREE.MeshStandardMaterial({
+                    map: canvasToNearestTexture(sideCanvas),
+                    roughness: 0.85,
+                    metalness: 0.05,
+                    transparent: isTransparent,
+                    opacity
+                });
+                const botMat = new THREE.MeshStandardMaterial({
+                    map: canvasToNearestTexture(botCanvas),
+                    roughness: 0.85,
+                    metalness: 0.05,
+                    transparent: isTransparent,
+                    opacity
+                });
+
+                mat = [sideMat, sideMat, topMat, botMat, sideMat, sideMat];
+            } else {
+                let cnv = singleCustom || paintProceduralCanvas(def, seed);
+                cnv = prepareTintedFaceCanvas(cnv, blockKey, 'all');
+                mat = new THREE.MeshStandardMaterial({
+                    map: canvasToNearestTexture(cnv),
+                    roughness: 0.85,
+                    metalness: 0.05,
+                    transparent: isTransparent,
+                    opacity
+                });
+            }
+
+            resolvedBlockMaterials.set(cacheKey, mat);
+            return mat;
+        }
+
+        function drawBlockIconToCanvas(blockKey, canvas) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const def = BLOCK_BY_KEY.get(blockKey) || { key: blockKey, colors: ['#7f7f7f', '#6b6b6b', '#919191'] };
+            const seed = hashString(blockKey) || 19;
+
+            let topSrc = findCustomTexture([`${blockKey}_top`, blockKey === 'grass_block' ? 'grass_top' : null, blockKey]) ||
+                paintProceduralCanvas({ ...def, colors: def.top || def.colors }, seed + 1);
+            topSrc = prepareTintedFaceCanvas(topSrc, blockKey, 'top');
+
+            let sideSrc = findCustomTexture([`${blockKey}_side`, blockKey === 'grass_block' ? 'grass_side' : null, blockKey]) ||
+                paintProceduralCanvas({ ...def, colors: def.side || def.colors }, seed + 3);
+            if (!findCustomTexture([`${blockKey}_side`, blockKey === 'grass_block' ? 'grass_side' : null, blockKey]) && def.sideTop) {
+                const sctx = sideSrc.getContext('2d');
+                for (let x = 0; x < 16; x++) {
+                    const h = 2 + Math.floor(((x * 7 + seed) % 5) / 2);
+                    for (let y = 0; y < h; y++) {
+                        sctx.fillStyle = blockKey === 'grass_block' ? state.biomeGrassTint : def.sideTop[(x + y) % def.sideTop.length];
+                        sctx.fillRect(x, y, 1, 1);
+                    }
+                }
+            } else {
+                sideSrc = prepareTintedFaceCanvas(sideSrc, blockKey, 'side');
+            }
+
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.drawImage(sideSrc, 0, 0, 16, 16, 0, Math.floor(h * 0.2), w, Math.floor(h * 0.8));
+            ctx.drawImage(topSrc, 0, 0, 16, 16, 0, 0, w, Math.floor(h * 0.35));
+        }
+
+        function rebuildAllBlockMaterialsAndMeshes() {
+            resolvedBlockMaterials.forEach(mat => {
+                const list = Array.isArray(mat) ? mat : [mat];
+                list.forEach(m => {
+                    if (m.map) m.map.dispose();
+                    m.dispose();
+                });
+            });
+            resolvedBlockMaterials.clear();
+            rebuildBoardMesh();
+            updateActiveBlockUI();
+            renderMc188BlockCatalog();
+        }
+
+        function imageToCanvas(img) {
+            const c = document.createElement('canvas');
+            const size = img.width && img.height ? Math.min(64, img.width) : 16;
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, size, size);
+            ctx.drawImage(img, 0, 0, size, size);
+            return c;
+        }
+
+        function blobToCanvas(blob) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(blob);
+                const img = new Image();
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(imageToCanvas(img));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Image load error'));
+                };
+                img.src = url;
+            });
+        }
+
+        async function readZipEntriesSimple(file) {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            const entries = [];
+
+            let eocdOffset = -1;
+            for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+                if (view.getUint32(i, true) === 0x06054b50) {
+                    eocdOffset = i;
+                    break;
+                }
+            }
+            if (eocdOffset === -1) throw new Error('Nieprawidlowy plik ZIP');
+
+            const totalEntries = view.getUint16(eocdOffset + 10, true);
+            let cdOffset = view.getUint32(eocdOffset + 16, true);
+
+            for (let n = 0; n < totalEntries; n++) {
+                if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) break;
+                const method = view.getUint16(cdOffset + 10, true);
+                const compSize = view.getUint32(cdOffset + 20, true);
+                const nameLen = view.getUint16(cdOffset + 28, true);
+                const extraLen = view.getUint16(cdOffset + 30, true);
+                const commentLen = view.getUint16(cdOffset + 32, true);
+                const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+
+                const entryName = new TextDecoder('utf-8').decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+                cdOffset += 46 + nameLen + extraLen + commentLen;
+                if (entryName.endsWith('/')) continue;
+
+                if (localHeaderOffset + 30 > bytes.length || view.getUint32(localHeaderOffset, true) !== 0x04034b50) continue;
+                const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+                const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+                const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+                const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+                entries.push({
+                    name: entryName,
+                    blob: async () => {
+                        if (method === 0) {
+                            return new Blob([compSlice.slice()], { type: 'image/png' });
+                        }
+                        if (method === 8 && typeof DecompressionStream !== 'undefined') {
+                            const ds = new DecompressionStream('deflate-raw');
+                            const writer = ds.writable.getWriter();
+                            writer.write(compSlice);
+                            writer.close();
+                            const buf = await new Response(ds.readable).arrayBuffer();
+                            return new Blob([buf], { type: 'image/png' });
+                        }
+                        throw new Error('Unsupported zip compression');
+                    }
+                });
+            }
+            return entries;
+        }
+
+        async function handleTexturePackZipUpload(file) {
+            if (!file) return;
+            try {
+                showToast(`Wczytywanie paczki tekstur: ${file.name}...`);
+                const entries = await readZipEntriesSimple(file);
+                const nextTexMap = new Map();
+                const modelParentMap = new Map();
+                const modelTextureMap = new Map();
+                let added = 0;
+                let nextGrassTint = '#79b859';
+                let nextFoliageTint = '#599c2c';
+
+                for (const entry of entries) {
+                    const lower = entry.name.toLowerCase();
+                    if (lower.endsWith('/models/block/') || !lower.endsWith('.json')) {
+                        if (!lower.includes('/models/block/') || !lower.endsWith('.json')) continue;
+                    }
+                    const modelKey = lower.split('/').pop().replace(/\.json$/, '');
+                    try {
+                        const blob = await entry.blob();
+                        const txt = await blob.text();
+                        const parsed = JSON.parse(txt);
+                        if (parsed && typeof parsed === 'object') {
+                            if (typeof parsed.parent === 'string') {
+                                modelParentMap.set(modelKey, parsed.parent.toLowerCase().split('/').pop());
+                            }
+                            if (parsed.textures && typeof parsed.textures === 'object') {
+                                modelTextureMap.set(modelKey, parsed.textures);
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                for (const entry of entries) {
+                    const lower = entry.name.toLowerCase();
+                    if (!lower.endsWith('.png')) continue;
+
+                    const baseName = lower.split('/').pop().replace(/\.png$/, '');
+                    if (lower.includes('colormap/grass')) {
+                        const blob = await entry.blob();
+                        const cnv = await blobToCanvas(blob);
+                        const sampled = sampleBiomeColorFromMap(cnv, 0.42, 0.58);
+                        if (sampled) nextGrassTint = sampled;
+                        continue;
+                    }
+                    if (lower.includes('colormap/foliage')) {
+                        const blob = await entry.blob();
+                        const cnv = await blobToCanvas(blob);
+                        const sampled = sampleBiomeColorFromMap(cnv, 0.42, 0.58);
+                        if (sampled) nextFoliageTint = sampled;
+                        continue;
+                    }
+
+                    if (
+                        lower.includes('/textures/block/') ||
+                        lower.includes('/textures/blocks/') ||
+                        lower.startsWith('textures/block/') ||
+                        lower.startsWith('textures/blocks/') ||
+                        !lower.includes('/')
+                    ) {
+                        const blob = await entry.blob();
+                        const cnv = await blobToCanvas(blob);
+                        nextTexMap.set(baseName, cnv);
+                        added++;
+                    }
+                }
+
+                // Map block model texture slots (top/side/all/end/up) to texture names when present in assets.zip
+                const resolveModelTexRef = (ref, depth = 0) => {
+                    if (!ref || typeof ref !== 'string' || depth > 5) return null;
+                    if (ref.startsWith('#')) return ref;
+                    return ref.toLowerCase().split('/').pop().replace(/\.png$/, '');
+                };
+
+                for (const def of MC_188_BLOCKS) {
+                    let texObj = modelTextureMap.get(def.key);
+                    let curKey = def.key;
+                    let guard = 0;
+                    while (!texObj && modelParentMap.has(curKey) && guard < 5) {
+                        curKey = modelParentMap.get(curKey);
+                        texObj = modelTextureMap.get(curKey);
+                        guard++;
+                    }
+                    if (!texObj) continue;
+
+                    const resolveSlot = (slotNames) => {
+                        for (const s of slotNames) {
+                            let val = resolveModelTexRef(texObj[s]);
+                            let g = 0;
+                            while (val && val.startsWith('#') && g < 5) {
+                                const refKey = val.slice(1);
+                                val = resolveModelTexRef(texObj[refKey]);
+                                g++;
+                            }
+                            if (val && !val.startsWith('#') && nextTexMap.has(val)) {
+                                return nextTexMap.get(val);
+                            }
+                        }
+                        return null;
+                    };
+
+                    const allSlot = resolveSlot(['all', 'cube_all', 'layer0']);
+                    const topSlot = resolveSlot(['top', 'end', 'up']) || allSlot;
+                    const sideSlot = resolveSlot(['side', 'north', 'east', 'south', 'west']) || allSlot;
+                    const botSlot = resolveSlot(['bottom', 'down', 'end']) || topSlot || allSlot;
+
+                    if (topSlot && !nextTexMap.has(`${def.key}_top`)) nextTexMap.set(`${def.key}_top`, topSlot);
+                    if (sideSlot && !nextTexMap.has(`${def.key}_side`)) nextTexMap.set(`${def.key}_side`, sideSlot);
+                    if (botSlot && !nextTexMap.has(`${def.key}_bottom`)) nextTexMap.set(`${def.key}_bottom`, botSlot);
+                    if (allSlot && !nextTexMap.has(def.key)) nextTexMap.set(def.key, allSlot);
+                }
+
+                recordUndo();
+                state.customTextures = nextTexMap;
+                state.biomeGrassTint = nextGrassTint;
+                state.biomeFoliageTint = nextFoliageTint;
+                state.texturePackName = `${file.name} (${added})`;
+                rebuildAllBlockMaterialsAndMeshes();
+                showToast(`Zaladowano ${added} tekstur z ${file.name}`);
+            } catch (_) {
+                showToast('Blad odczytu paczki tekstur .zip');
+            }
+        }
+
+        async function handleSinglePngTexturesUpload(files) {
+            if (!files || files.length === 0) return;
+            try {
+                const nextTexMap = new Map(state.customTextures);
+                let added = 0;
+                for (const file of files) {
+                    const baseName = file.name.toLowerCase().replace(/\.png$/, '');
+                    const cnv = await blobToCanvas(file);
+                    nextTexMap.set(baseName, cnv);
+                    added++;
+                }
+                recordUndo();
+                state.customTextures = nextTexMap;
+                state.texturePackName = `PNG (${state.customTextures.size})`;
+                rebuildAllBlockMaterialsAndMeshes();
+                showToast(`Dodano ${added} tekstur blokow (.png)`);
+            } catch (_) {
+                showToast('Blad wczytywania tekstur .png');
+            }
+        }
+
+        /**
+         * 5. INTERACTIVE 1.8.8 BLOCK MAP BOARD & MESH BUILDER
+         */
+        function coordKey(x, y, z) {
+            return `${Math.round(x)},${Math.round(y)},${Math.round(z)}`;
+        }
+
+        function getBoardBlock(x, y, z) {
+            return state.boardBlocks.get(coordKey(x, y, z)) || null;
+        }
+
+        function setBoardBlock(x, y, z, blockKey) {
+            const k = coordKey(x, y, z);
+            if (!blockKey) {
+                state.boardBlocks.delete(k);
+            } else {
+                state.boardBlocks.set(k, blockKey);
+            }
+        }
+
+        function isBlockKeyOpaque(blockKey) {
+            if (!blockKey) return false;
+            const def = BLOCK_BY_KEY.get(blockKey);
+            return !(def && def.transparent);
+        }
+
+        const CUBE_FACES = [
+            { dir: [1, 0, 0],  corners: [[1, 1, 1], [1, 0, 1], [1, 0, 0], [1, 1, 0]], matIdx: 0 },
+            { dir: [-1, 0, 0], corners: [[0, 1, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1]], matIdx: 1 },
+            { dir: [0, 1, 0],  corners: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]], matIdx: 2 },
+            { dir: [0, -1, 0], corners: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], matIdx: 3 },
+            { dir: [0, 0, 1],  corners: [[0, 1, 1], [0, 0, 1], [1, 0, 1], [1, 1, 1]], matIdx: 4 },
+            { dir: [0, 0, -1], corners: [[1, 1, 0], [1, 0, 0], [0, 0, 0], [0, 1, 0]], matIdx: 5 }
+        ];
+
+        function clearWorldMeshesInternal() {
+            while (worldGroup.children.length > 0) {
+                const child = worldGroup.children[0];
+                worldGroup.remove(child);
+                if (child.geometry) child.geometry.dispose();
+            }
+        }
+
+        function rebuildBoardMesh() {
+            clearWorldMeshesInternal();
+            const faceBuckets = new Map();
+
+            for (const [keyStr, bKey] of state.boardBlocks.entries()) {
+                const parts = keyStr.split(',');
+                const wx = parseInt(parts[0], 10);
+                const wy = parseInt(parts[1], 10);
+                const wz = parseInt(parts[2], 10);
+                if (Number.isNaN(wx) || Number.isNaN(wy) || Number.isNaN(wz)) continue;
+
+                const selfOpaque = isBlockKeyOpaque(bKey);
+                const resolvedMat = getResolvedBlockMaterial(bKey);
+                const matList = Array.isArray(resolvedMat) ? resolvedMat : [resolvedMat];
+
+                for (const f of CUBE_FACES) {
+                    const nx = wx + f.dir[0];
+                    const ny = wy + f.dir[1];
+                    const nz = wz + f.dir[2];
+                    const neighborKey = getBoardBlock(nx, ny, nz);
+
+                    if (neighborKey) {
+                        if (selfOpaque && isBlockKeyOpaque(neighborKey)) continue;
+                        if (!selfOpaque && neighborKey === bKey) continue;
+                    }
+
+                    const matToUse = matList[f.matIdx] || matList[0];
+                    const bucketKey = `${bKey}::${f.matIdx}`;
+                    let bucket = faceBuckets.get(bucketKey);
+                    if (!bucket) {
+                        bucket = { positions: [], normals: [], uvs: [], mat: matToUse };
+                        faceBuckets.set(bucketKey, bucket);
+                    }
+
+                    const [c0, c1, c2, c3] = f.corners;
+                    const v0 = [wx + c0[0], wy + c0[1], wz + c0[2]];
+                    const v1 = [wx + c1[0], wy + c1[1], wz + c1[2]];
+                    const v2 = [wx + c2[0], wy + c2[1], wz + c2[2]];
+                    const v3 = [wx + c3[0], wy + c3[1], wz + c3[2]];
+
+                    bucket.positions.push(...v0, ...v1, ...v2, ...v0, ...v2, ...v3);
+                    for (let k = 0; k < 6; k++) bucket.normals.push(...f.dir);
+                    bucket.uvs.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+                }
+            }
+
+            for (const bucket of faceBuckets.values()) {
+                if (bucket.positions.length === 0) continue;
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(bucket.positions, 3));
+                geo.setAttribute('normal', new THREE.Float32BufferAttribute(bucket.normals, 3));
+                geo.setAttribute('uv', new THREE.Float32BufferAttribute(bucket.uvs, 2));
+                const mesh = new THREE.Mesh(geo, bucket.mat);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.userData = { isBoardMesh: true };
+                worldGroup.add(mesh);
+            }
+
+            document.getElementById('blockCountBadge').textContent = `${state.boardBlocks.size} bl.`;
+            updateHUD();
+        }
+
+        function setBoardSize(size) {
+            state.boardSize = size;
+            const prevVisible = gridHelper.visible;
+            scene.remove(gridHelper);
+            if (gridHelper.geometry) gridHelper.geometry.dispose();
+            if (gridHelper.material) gridHelper.material.dispose();
+
+            gridHelper = new THREE.GridHelper(size, size, 0x475569, 0x262a33);
+            gridHelper.position.set(0, state.buildPlaneY + 0.002, 0);
+            gridHelper.visible = prevVisible;
+            scene.add(gridHelper);
+
+            buildPlaneMesh.position.y = state.buildPlaneY;
+
+            document.getElementById('resizeBoard16Btn').classList.toggle('rm-btn-active', size === 16);
+            document.getElementById('resizeBoard32Btn').classList.toggle('rm-btn-active', size === 32);
+            showToast(`Rozmiar planszy: ${size}x${size}`);
+        }
+
+        function updateBuildPlaneHeight(newY) {
+            state.buildPlaneY = Math.max(-16, Math.min(64, parseInt(newY, 10) || 0));
+            document.getElementById('buildPlaneYInput').value = state.buildPlaneY;
+            buildPlaneMesh.position.y = state.buildPlaneY;
+            gridHelper.position.y = state.buildPlaneY + 0.002;
+        }
+
+        function generateFlatBoard(topBlockKey, subBlockKey = 'dirt') {
+            recordUndo();
+            state.boardBlocks.clear();
+            const half = Math.floor(state.boardSize / 2);
+            for (let z = -half; z < half; z++) {
+                for (let x = -half; x < half; x++) {
+                    setBoardBlock(x, -1, z, subBlockKey);
+                    setBoardBlock(x, 0, z, topBlockKey);
+                }
+            }
+            updateBuildPlaneHeight(0);
+            rebuildBoardMesh();
+            showToast(`Wygenerowano plansze (${state.boardSize}x${state.boardSize})`);
+        }
+
+        function fillCurrentLayerWithActiveBlock() {
+            recordUndo();
+            const half = Math.floor(state.boardSize / 2);
+            const y = state.buildPlaneY;
+            for (let z = -half; z < half; z++) {
+                for (let x = -half; x < half; x++) {
+                    setBoardBlock(x, y, z, state.selectedBlockKey);
+                }
+            }
+            rebuildBoardMesh();
+            showToast(`Wypelniono warstwe Y=${y} blokiem ${state.selectedBlockKey}`);
+        }
+
+        function clearBoardBlocks() {
+            recordUndo();
+            state.boardBlocks.clear();
+            rebuildBoardMesh();
+            showToast('Wyczyszczono plansze.');
+        }
+
+        /**
+         * 6. 1.8.8 BLOCK CATALOG UI & ACTIVE BLOCK SELECTION
+         */
+        function selectActiveBlock(blockKey) {
+            if (!BLOCK_BY_KEY.has(blockKey)) return;
+            state.selectedBlockKey = blockKey;
+            if (state.mapTool === 'remove') {
+                setMapTool('place');
+            }
+            updateActiveBlockUI();
+            renderMc188BlockCatalog();
+        }
+
+        function setMapTool(tool) {
+            state.mapTool = tool;
+            document.querySelectorAll('.map-tool-btn').forEach(btn => {
+                btn.classList.toggle('rm-btn-active', btn.dataset.tool === tool);
+            });
+            updateHUD();
+        }
+
+        function updateActiveBlockUI() {
+            const def = BLOCK_BY_KEY.get(state.selectedBlockKey) || MC_188_BLOCKS[1];
+            document.getElementById('activeBlockNameLabel').textContent = def.name;
+            document.getElementById('activeBlockIdLabel').textContent = `ID: ${def.id} | ${def.key}`;
+            drawBlockIconToCanvas(def.key, document.getElementById('activeBlockPreviewCanvas'));
+        }
+
+        function renderMc188BlockCatalog() {
+            const grid = document.getElementById('mc188BlockGrid');
+            const totalBadge = document.getElementById('catalogTotalCount');
+            const filtBadge = document.getElementById('catalogFilteredCount');
+            const texBadge = document.getElementById('texPackCountBadge');
+            const texInfo = document.getElementById('texPackNameInfo');
+            if (!grid) return;
+
+            totalBadge.textContent = String(MC_188_BLOCKS.length);
+            texBadge.textContent = `${state.customTextures.size} tex`;
+            texInfo.textContent = `Tekstury: ${state.texturePackName}`;
+
+            const query = (document.getElementById('blockSearchInput').value || '').trim().toLowerCase();
+            const cat = document.getElementById('blockCategorySelect').value;
+
+            const filtered = MC_188_BLOCKS.filter(b => {
+                if (cat !== 'all' && b.cat !== cat) return false;
+                if (!query) return true;
+                return (
+                    b.name.toLowerCase().includes(query) ||
+                    b.key.toLowerCase().includes(query) ||
+                    String(b.id) === query
+                );
+            });
+
+            filtBadge.textContent = `${filtered.length}`;
+            grid.innerHTML = '';
+
+            for (const b of filtered) {
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = `mc-block-tile ${b.key === state.selectedBlockKey ? 'selected' : ''}`;
+                tile.title = `${b.name} (${b.key}) [ID ${b.id}]`;
+
+                const cnv = document.createElement('canvas');
+                cnv.width = 24;
+                cnv.height = 24;
+                cnv.className = 'w-6 h-6 shrink-0';
+                cnv.style.imageRendering = 'pixelated';
+                drawBlockIconToCanvas(b.key, cnv);
+
+                const lbl = document.createElement('span');
+                lbl.className = 'text-[8px] mono text-[#cbd5e1] truncate w-full text-center leading-tight';
+                lbl.textContent = b.name;
+
+                tile.appendChild(cnv);
+                tile.appendChild(lbl);
+
+                tile.addEventListener('click', () => {
+                    selectActiveBlock(b.key);
+                });
+
+                grid.appendChild(tile);
+            }
+        }
+
+        /**
+         * 7. UNDO / REDO HISTORY SYSTEM (CTRL+Z / CTRL+Y)
          */
         function captureSnapshot() {
             const chars = state.characters.map(c => ({
@@ -981,8 +2029,10 @@
                 currentPose: getCharacterPose(c)
             }));
 
-            const blocks = [];
-            state.voxels.forEach(v => blocks.push([v.x, v.y, v.z, v.type]));
+            const customTexEntries = [];
+            state.customTextures.forEach((cnv, key) => {
+                customTexEntries.push([key, cnv.toDataURL()]);
+            });
 
             return {
                 characters: chars,
@@ -992,7 +2042,12 @@
                 airCam: JSON.parse(JSON.stringify(state.airCam)),
                 currentTime: state.currentTime,
                 duration: state.duration,
-                blocks
+                boardSize: state.boardSize,
+                buildPlaneY: state.buildPlaneY,
+                selectedBlockKey: state.selectedBlockKey,
+                boardEntries: Array.from(state.boardBlocks.entries()),
+                texturePackName: state.texturePackName,
+                customTexEntries
             };
         }
 
@@ -1021,7 +2076,7 @@
             state.characters = [];
 
             for (const cs of snap.characters) {
-                const skinCanvas = await dataUrlToCanvas64(cs.skinDataUrl);
+                const skinCanvas = await dataUrlToCanvas(cs.skinDataUrl, 64);
                 const charObj = {
                     id: cs.id,
                     name: cs.name,
@@ -1040,11 +2095,20 @@
                 state.characters.push(charObj);
             }
 
-            clearAllVoxelsInternal();
-            for (const [x, y, z, type] of snap.blocks) {
-                setVoxelInternal(x, y, z, type);
+            state.customTextures.clear();
+            if (Array.isArray(snap.customTexEntries)) {
+                for (const [k, url] of snap.customTexEntries) {
+                    const cnv = await dataUrlToCanvas(url, 16);
+                    state.customTextures.set(k, cnv);
+                }
             }
-            updateVoxelCounterUI();
+            state.texturePackName = snap.texturePackName || 'Wbudowane 1.8.8';
+
+            state.boardBlocks = new Map(snap.boardEntries || []);
+            state.selectedBlockKey = snap.selectedBlockKey || 'grass_block';
+            updateBuildPlaneHeight(snap.buildPlaneY || 0);
+            if (snap.boardSize) setBoardSize(snap.boardSize);
+            rebuildAllBlockMaterialsAndMeshes();
 
             state.duration = snap.duration;
             document.getElementById('tlDurationInput').value = state.duration;
@@ -1078,7 +2142,7 @@
             const prev = state.undoStack.pop();
             updateUndoRedoUI();
             await restoreSnapshot(prev);
-            showToast('Cofnięto [Ctrl+Z]');
+            showToast('Cofnieto [Ctrl+Z]');
         }
 
         async function performRedo() {
@@ -1090,13 +2154,13 @@
             showToast('Ponowiono [Ctrl+Y]');
         }
 
-        function dataUrlToCanvas64(url) {
+        function dataUrlToCanvas(url, fallbackSize) {
             return new Promise(res => {
                 const img = new Image();
                 img.onload = () => {
                     const c = document.createElement('canvas');
-                    c.width = 64;
-                    c.height = 64;
+                    c.width = img.width || fallbackSize;
+                    c.height = img.height || fallbackSize;
                     c.getContext('2d').drawImage(img, 0, 0);
                     res(c);
                 };
@@ -1105,372 +2169,7 @@
         }
 
         /**
-         * 4. MINECRAFT 26.2 VOXEL FLOOR & EXPANDED BLOCK CATALOG
-         */
-        const BLOCK_TYPES = [
-            // Klasyczne i podstawowe bloki
-            { id: 'grass_block',      name: 'Blok trawy',        cat: 'Natura',    top: ['#5cbd38', '#4ea82e', '#6cd147'], sideTop: ['#5cbd38', '#4ea82e'], side: ['#7c583a', '#6b4a30', '#8a6445'], bottom: ['#7c583a', '#6b4a30'] },
-            { id: 'dirt',             name: 'Ziemia',            cat: 'Natura',    colors: ['#7c583a', '#6b4a30', '#8a6445', '#5b3e27'] },
-            { id: 'coarse_dirt',      name: 'Gruba ziemia',      cat: 'Natura',    colors: ['#755236', '#593d27', '#876042', '#47301e'] },
-            { id: 'podzol',           name: 'Bielica',           cat: 'Natura',    top: ['#8a5a2b', '#6e451e', '#9e6935'], side: ['#6e451e', '#573515', '#825428'], bottom: ['#7c583a', '#6b4a30'] },
-            { id: 'moss_block',       name: 'Blok mchu',         cat: 'Natura',    colors: ['#597d27', '#49691e', '#699130', '#3d5918'] },
-            { id: 'sand',             name: 'Piasek',            cat: 'Natura',    colors: ['#dbd2a0', '#cfc591', '#e6ddb0', '#c2b782'] },
-            { id: 'red_sand',         name: 'Czerwony piasek',   cat: 'Natura',    colors: ['#bd5a28', '#a84c1e', '#cf6630', '#944118'] },
-            { id: 'gravel',           name: 'Żwir',              cat: 'Natura',    colors: ['#85807e', '#6e6967', '#999492', '#595553'] },
-            { id: 'snow_block',       name: 'Blok śniegu',       cat: 'Natura',    colors: ['#f0f8ff', '#e3effa', '#ffffff', '#d5e4f2'] },
-            { id: 'ice',              name: 'Lód',               cat: 'Natura',    colors: ['#91c7f2', '#7ab8eb', '#a8d5f7', '#67a6db'], transparent: true, opacity: 0.85 },
-            { id: 'water',            name: 'Woda',              cat: 'Natura',    colors: ['#2b59c3', '#3567d6', '#2249a3', '#4275e3'], transparent: true, opacity: 0.78 },
-
-            // Kamienie, łupek i tuf (w tym warianty 26.2)
-            { id: 'stone',            name: 'Kamień',            cat: 'Kamień',    colors: ['#7f7f7f', '#707070', '#8e8e8e', '#616161'] },
-            { id: 'cobblestone',      name: 'Bruk',              cat: 'Kamień',    colors: ['#7a7a7a', '#5c5c5c', '#919191', '#474747'] },
-            { id: 'deepslate',        name: 'Łupek',             cat: 'Kamień',    top: ['#57575c', '#48484d', '#66666c'], side: ['#4f4f54', '#3d3d42', '#5e5e63', '#323236'], bottom: ['#57575c', '#48484d'] },
-            { id: 'cobbled_deepslate',name: 'Łupkowy bruk',      cat: 'Kamień',    colors: ['#4c4c52', '#38383d', '#5e5e66', '#2b2b30'] },
-            { id: 'polished_deepslate',name: 'Szlifowany łupek', cat: 'Kamień',    colors: ['#39393f', '#2d2d33', '#47474f', '#232328'], bordered: true },
-            { id: 'tuff',             name: 'Tuf',               cat: 'Kamień',    colors: ['#6b6d66', '#595b54', '#7d7f77', '#494b45'] },
-            { id: 'polished_tuff',    name: 'Szlifowany tuf',    cat: 'Kamień',    colors: ['#62645e', '#52544e', '#73756e', '#444640'], bordered: true },
-            { id: 'calcite',          name: 'Kalcyt',            cat: 'Kamień',    colors: ['#e3e1dc', '#d4d1cb', '#f0eee9', '#c4c1ba'] },
-            { id: 'obsidian',         name: 'Obsydian',          cat: 'Kamień',    colors: ['#161124', '#231b38', '#0e0a17', '#332652'] },
-            { id: 'bricks',           name: 'Cegły',             cat: 'Kamień',    colors: ['#964b3b', '#803d2f', '#ab5947', '#b8b4ad'], bricks: true },
-
-            // Zestawy z Minecraft 26.2: Siarka i Cynobr
-            { id: 'sulfur_block',     name: 'Blok siarki (26.2)',cat: '26.2',      colors: ['#e5d838', '#d4c524', '#f2e64b', '#b8a916'] },
-            { id: 'polished_sulfur',  name: 'Szlif. siarka (26.2)',cat: '26.2',    colors: ['#e8dc3f', '#d9cb29', '#f5ea56', '#c2b31b'], bordered: true },
-            { id: 'sulfur_bricks',    name: 'Cegły siarki (26.2)',cat: '26.2',     colors: ['#decF2e', '#c7b81e', '#eddf40', '#a89a14'], bricks: true },
-            { id: 'chiseled_sulfur',  name: 'Rzeźb. siarka (26.2)',cat: '26.2',    colors: ['#e5d838', '#c9ba20', '#f5e849', '#8f820c'], bordered: true },
-            { id: 'potent_sulfur',    name: 'Silna siarka (26.2)',cat: '26.2',     colors: ['#f0b429', '#e09819', '#fcd049', '#b8740b'] },
-            { id: 'cinnabar_block',   name: 'Blok cynobru (26.2)',cat: '26.2',     colors: ['#c93b32', '#ad2e26', '#db4b42', '#8f221b'] },
-            { id: 'polished_cinnabar',name: 'Szlif. cynobr (26.2)',cat: '26.2',    colors: ['#cf4036', '#b33229', '#e35248', '#96261e'], bordered: true },
-            { id: 'cinnabar_bricks',  name: 'Cegły cynobru (26.2)',cat: '26.2',    colors: ['#bd352c', '#9e2820', '#d14339', '#7d1d16'], bricks: true },
-            { id: 'chiseled_cinnabar',name: 'Rzeźb. cynobr (26.2)',cat: '26.2',    colors: ['#c93b32', '#a62b23', '#de4d43', '#751913'], bordered: true },
-
-            // Drewno, deski i liście
-            { id: 'oak_planks',       name: 'Dębowe deski',      cat: 'Drewno',    colors: ['#a2824e', '#8e7040', '#b5935b', '#735930'], planks: true },
-            { id: 'spruce_planks',    name: 'Świerkowe deski',   cat: 'Drewno',    colors: ['#735432', '#614628', '#85623c', '#4d361d'], planks: true },
-            { id: 'birch_planks',     name: 'Brzozowe deski',    cat: 'Drewno',    colors: ['#d6c185', '#c4af74', '#e3d096', '#ab965c'], planks: true },
-            { id: 'dark_oak_planks',  name: 'Ciemny dąb deski',  cat: 'Drewno',    colors: ['#422b15', '#362210', '#52361c', '#261709'], planks: true },
-            { id: 'cherry_planks',    name: 'Wiśniowe deski',    cat: 'Drewno',    colors: ['#e39eb0', '#d1889b', '#f2b1c2', '#b86e82'], planks: true },
-            { id: 'pale_oak_planks',  name: 'Blady dąb deski',   cat: 'Drewno',    colors: ['#ebe6dc', '#d9d3c7', '#f7f3eb', '#c2bcb0'], planks: true },
-            { id: 'oak_log',          name: 'Pień dębu',         cat: 'Drewno',    top: ['#9e8050', '#876b3e', '#b0915e'], side: ['#6b5332', '#574226', '#7d633e'], bottom: ['#9e8050', '#876b3e'] },
-            { id: 'cherry_log',       name: 'Pień wiśni',        cat: 'Drewno',    top: ['#e6b5bd', '#cf9ba3', '#f5c6ce'], side: ['#3d2329', '#2e191e', '#4f2f36'], bottom: ['#e6b5bd', '#cf9ba3'] },
-            { id: 'pale_oak_log',     name: 'Pień bladego dębu', cat: 'Drewno',    top: ['#dfd9ce', '#c9c2b5', '#ede8de'], side: ['#7a7670', '#63605b', '#8f8b85'], bottom: ['#dfd9ce', '#c9c2b5'] },
-            { id: 'oak_leaves',       name: 'Liście dębu',       cat: 'Natura',    colors: ['#488224', '#396b1b', '#58992f', '#2b5412'] },
-            { id: 'cherry_leaves',    name: 'Liście wiśni',      cat: 'Natura',    colors: ['#f5a9c4', '#e38dad', '#ffbdd5', '#cf7697'] },
-
-            // Metale, szkło i świecące
-            { id: 'copper_block',     name: 'Blok miedzi',       cat: 'Metale',    colors: ['#c46b4b', '#ad583a', '#d97e5c', '#94472c'], bordered: true },
-            { id: 'oxidized_copper',  name: 'Utleniona miedź',   cat: 'Metale',    colors: ['#52a386', '#428c72', '#64ba9b', '#33735d'], bordered: true },
-            { id: 'amethyst_block',   name: 'Blok ametystu',     cat: 'Metale',    colors: ['#8a5bc9', '#7246b0', '#a173de', '#5b3491'] },
-            { id: 'glass',            name: 'Szkło',             cat: 'Szkło',     colors: ['#c6e7f5', '#ffffff', '#9dd0e6'], transparent: true, opacity: 0.45, glass: true },
-            { id: 'glowstone',        name: 'Jasnogłaz',         cat: 'Światło',   colors: ['#d9ab48', '#f7d87c', '#9e7424', '#fff2bd'] }
-        ];
-
-        const blockMatCache = new Map();
-        const blockIconCache = new Map();
-        const voxelGeo = new THREE.BoxGeometry(1, 1, 1);
-
-        function paintPixelFace(ctx, palette, opts, seedBase) {
-            let s = seedBase;
-            const rnd = () => {
-                s = (s * 16807) % 2147483647;
-                return (s - 1) / 2147483646;
-            };
-
-            if (opts.glass) {
-                ctx.clearRect(0, 0, 16, 16);
-                ctx.fillStyle = 'rgba(198, 231, 245, 0.22)';
-                ctx.fillRect(0, 0, 16, 16);
-                ctx.strokeStyle = '#e8f7fc';
-                ctx.strokeRect(0.5, 0.5, 15, 15);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(2, 2, 3, 1);
-                ctx.fillRect(2, 3, 1, 2);
-                return;
-            }
-
-            if (opts.planks) {
-                for (let y = 0; y < 16; y++) {
-                    for (let x = 0; x < 16; x++) {
-                        ctx.fillStyle = (y % 4 === 0) ? palette[3] : palette[Math.floor(rnd() * 3)];
-                        ctx.fillRect(x, y, 1, 1);
-                    }
-                }
-                return;
-            }
-
-            if (opts.bricks) {
-                ctx.fillStyle = palette[3];
-                ctx.fillRect(0, 0, 16, 16);
-                for (let row = 0; row < 4; row++) {
-                    const y = row * 4;
-                    const off = (row % 2) * 4;
-                    for (let col = -1; col < 3; col++) {
-                        ctx.fillStyle = palette[Math.floor(rnd() * 3)];
-                        ctx.fillRect(col * 8 + off + 1, y + 1, 7, 3);
-                    }
-                }
-                return;
-            }
-
-            for (let y = 0; y < 16; y++) {
-                for (let x = 0; x < 16; x++) {
-                    ctx.fillStyle = palette[Math.floor(rnd() * Math.min(3, palette.length))];
-                    ctx.fillRect(x, y, 1, 1);
-                }
-            }
-
-            if (opts.bordered) {
-                ctx.strokeStyle = palette[3] || palette[1];
-                ctx.lineWidth = 1;
-                ctx.strokeRect(0.5, 0.5, 15, 15);
-            }
-        }
-
-        function makeTexFromPalette(palette, opts, seed) {
-            const c = document.createElement('canvas');
-            c.width = 16;
-            c.height = 16;
-            const ctx = c.getContext('2d');
-            ctx.imageSmoothingEnabled = false;
-            paintPixelFace(ctx, palette, opts, seed);
-
-            const tex = new THREE.CanvasTexture(c);
-            tex.magFilter = THREE.NearestFilter;
-            tex.minFilter = THREE.NearestFilter;
-            tex.colorSpace = THREE.SRGBColorSpace;
-            return { tex, dataUrl: c.toDataURL() };
-        }
-
-        function getBlockMaterial(id) {
-            if (blockMatCache.has(id)) return blockMatCache.get(id);
-            const def = BLOCK_TYPES.find(b => b.id === id) || BLOCK_TYPES[0];
-            const seed = id.split('').reduce((a, ch) => a + ch.charCodeAt(0) * 31, 13);
-
-            const matOpts = {
-                roughness: 0.85,
-                metalness: 0.05,
-                transparent: Boolean(def.transparent),
-                opacity: def.opacity !== undefined ? def.opacity : 1.0
-            };
-
-            let mat;
-            if (def.top && def.side) {
-                // Multi-face block (e.g. Grass Block with top grass + side grass skirt + dirt, or Logs)
-                const topRes = makeTexFromPalette(def.top, def, seed + 1);
-                const botRes = makeTexFromPalette(def.bottom || def.top, def, seed + 2);
-
-                const sideCanvas = document.createElement('canvas');
-                sideCanvas.width = 16;
-                sideCanvas.height = 16;
-                const sctx = sideCanvas.getContext('2d');
-                sctx.imageSmoothingEnabled = false;
-                paintPixelFace(sctx, def.side, def, seed + 3);
-                if (def.sideTop) {
-                    // Grass-like overhang skirt along top edge of side face
-                    for (let x = 0; x < 16; x++) {
-                        const skirtH = 2 + Math.floor(((x * 7 + seed) % 5) / 2);
-                        for (let y = 0; y < skirtH; y++) {
-                            sctx.fillStyle = def.sideTop[(x + y) % def.sideTop.length];
-                            sctx.fillRect(x, y, 1, 1);
-                        }
-                    }
-                }
-                const sideTex = new THREE.CanvasTexture(sideCanvas);
-                sideTex.magFilter = THREE.NearestFilter;
-                sideTex.minFilter = THREE.NearestFilter;
-                sideTex.colorSpace = THREE.SRGBColorSpace;
-
-                // Icon preview uses front/side face for grass block & logs
-                blockIconCache.set(id, sideCanvas.toDataURL());
-
-                const sideMat = new THREE.MeshStandardMaterial({ ...matOpts, map: sideTex });
-                const topMat = new THREE.MeshStandardMaterial({ ...matOpts, map: topRes.tex });
-                const botMat = new THREE.MeshStandardMaterial({ ...matOpts, map: botRes.tex });
-
-                // BoxGeometry material order: +X, -X, +Y, -Y, +Z, -Z
-                mat = [sideMat, sideMat, topMat, botMat, sideMat, sideMat];
-            } else {
-                const res = makeTexFromPalette(def.colors, def, seed);
-                blockIconCache.set(id, res.dataUrl);
-                mat = new THREE.MeshStandardMaterial({ ...matOpts, map: res.tex });
-            }
-
-            blockMatCache.set(id, mat);
-            return mat;
-        }
-
-        function initMapBlockPalette() {
-            BLOCK_TYPES.forEach(def => getBlockMaterial(def.id));
-            renderMapBlockPalette();
-        }
-
-        function renderMapBlockPalette() {
-            const container = document.getElementById('mapBlockPalette');
-            const q = (state.blockSearch || '').trim().toLowerCase();
-            container.innerHTML = '';
-
-            const filtered = BLOCK_TYPES.filter(def =>
-                !q || def.name.toLowerCase().includes(q) || def.cat.toLowerCase().includes(q) || def.id.includes(q)
-            );
-
-            filtered.forEach(def => {
-                const btn = document.createElement('button');
-                btn.dataset.block = def.id;
-                btn.className = `palette-block-btn rm-btn justify-start px-1.5 h-[22px] ${def.id === state.selectedBlock ? 'rm-btn-active' : ''}`;
-                btn.title = `${def.name} [${def.cat}]`;
-                btn.innerHTML = `
-                    <img src="${blockIconCache.get(def.id)}" class="w-3.5 h-3.5 border border-black shrink-0" style="image-rendering: pixelated;">
-                    <span class="truncate text-[10px]">${escHtml(def.name)}</span>
-                `;
-                btn.addEventListener('click', () => {
-                    state.selectedBlock = def.id;
-                    state.mapTool = 'place';
-                    updateMapToolUI();
-                    renderMapBlockPalette();
-                    updateHUD();
-                });
-                container.appendChild(btn);
-            });
-        }
-
-        const voxelsGroup = new THREE.Group();
-        scene.add(voxelsGroup);
-
-        const ghostVoxelMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(1.015, 1.015, 1.015),
-            new THREE.MeshBasicMaterial({ color: 0x3b82f6, wireframe: true })
-        );
-        ghostVoxelMesh.visible = false;
-        scene.add(ghostVoxelMesh);
-
-        function setVoxelInternal(x, y, z, type) {
-            const key = `${x},${y},${z}`;
-            if (state.voxels.has(key)) removeVoxelInternal(x, y, z);
-
-            const mesh = new THREE.Mesh(voxelGeo, getBlockMaterial(type));
-            mesh.position.set(x + 0.5, y + 0.5, z + 0.5);
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-            mesh.userData = { isVoxel: true, vx: x, vy: y, vz: z };
-            voxelsGroup.add(mesh);
-
-            state.voxels.set(key, { x, y, z, type, mesh });
-        }
-
-        function removeVoxelInternal(x, y, z) {
-            const key = `${x},${y},${z}`;
-            const entry = state.voxels.get(key);
-            if (!entry) return false;
-            voxelsGroup.remove(entry.mesh);
-            state.voxels.delete(key);
-            return true;
-        }
-
-        function clearAllVoxelsInternal() {
-            state.voxels.forEach(v => voxelsGroup.remove(v.mesh));
-            state.voxels.clear();
-        }
-
-        // Builds the default 16x16 editable voxel floor at Y = 0 (top surface at Y = 1.0)
-        function buildDefaultEditableFloor() {
-            clearAllVoxelsInternal();
-            for (let x = -8; x < 8; x++) {
-                for (let z = -8; z < 8; z++) {
-                    setVoxelInternal(x, 0, z, 'grass_block');
-                }
-            }
-            updateVoxelCounterUI();
-        }
-
-        function updateVoxelCounterUI() {
-            document.getElementById('mapVoxelCountText').textContent = `${state.voxels.size} bl.`;
-        }
-
-        function raycastVoxelTarget(clientX, clientY) {
-            const rect = renderer.domElement.getBoundingClientRect();
-            const mouse = new THREE.Vector2(
-                ((clientX - rect.left) / rect.width) * 2 - 1,
-                -((clientY - rect.top) / rect.height) * 2 + 1
-            );
-            raycaster.setFromCamera(mouse, camera);
-
-            const targets = [...voxelsGroup.children, baseVoidPlane];
-            const hits = raycaster.intersectObjects(targets, false);
-            if (hits.length === 0) return null;
-
-            const hit = hits[0];
-            if (hit.object.userData && hit.object.userData.isVoxel) {
-                const { vx, vy, vz } = hit.object.userData;
-                const n = hit.face.normal;
-                return {
-                    hitBlock: true,
-                    targetPos: [vx, vy, vz],
-                    adjacentPos: [vx + Math.round(n.x), vy + Math.round(n.y), vz + Math.round(n.z)]
-                };
-            } else {
-                const gx = Math.floor(hit.point.x);
-                const gz = Math.floor(hit.point.z);
-                if (gx < -16 || gx >= 16 || gz < -16 || gz >= 16) return null;
-                return {
-                    hitBlock: false,
-                    targetPos: null,
-                    adjacentPos: [gx, 0, gz]
-                };
-            }
-        }
-
-        function exportMapMcmap() {
-            const blocks = [];
-            state.voxels.forEach(v => blocks.push([v.x, v.y, v.z, v.type]));
-
-            const payload = {
-                format: 'MC_STUDIO_MCMAP_V1',
-                exportedAt: new Date().toISOString(),
-                blockCount: blocks.length,
-                backgroundColor: state.bgColor,
-                blocks
-            };
-
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `mapa_mc_${Date.now()}.mcmap`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`Wyeksportowano mapę (${blocks.length} bloków) -> .mcmap`);
-        }
-
-        function importMapMcmap(file) {
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (!data || !Array.isArray(data.blocks)) {
-                        showToast('Błędny format pliku .mcmap');
-                        return;
-                    }
-                    recordUndo();
-                    clearAllVoxelsInternal();
-                    for (const item of data.blocks) {
-                        if (Array.isArray(item) && item.length >= 4) {
-                            setVoxelInternal(Number(item[0]), Number(item[1]), Number(item[2]), String(item[3]));
-                        }
-                    }
-                    updateVoxelCounterUI();
-                    showToast(`Wczytano mapę: ${data.blocks.length} bloków.`);
-                } catch (_) {
-                    showToast('Nie udało się odczytać pliku .mcmap');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        /**
-         * 5. MINECRAFT RIG & SKIN SYSTEM (GRAY DUMMY DEFAULT, NICK, PNG)
+         * 8. MINECRAFT RIG, CHARACTER CRUD & SKIN LOADING
          */
         function applyMinecraftBoxUVs(geometry, texW, texH, u, v, w, d, h) {
             const uvAttr = geometry.attributes.uv;
@@ -1636,9 +2335,6 @@
             };
         }
 
-        /**
-         * 6. CHARACTER CRUD & SKIN LOADING (STANDING AT Y = 1.0 ON TOP OF FLOOR)
-         */
         function createDefaultPose(x = 0, y = 1.0, z = 0) {
             return {
                 root:     { pos: [x, y, z], rot: [0, 0, 0] },
@@ -1662,7 +2358,7 @@
 
             const charObj = {
                 id,
-                name: customName || `Postać #${num}`,
+                name: customName || `Postac #${num}`,
                 nickInput: '',
                 skinLabel: 'Szary skin',
                 skinCanvas: createGrayDummySkinCanvas(),
@@ -1678,7 +2374,7 @@
             state.characters.push(charObj);
 
             applyPoseToCharacter(charObj, charObj.keyframes[0].pose);
-            selectCharAndBone(id, 'root', true); // Default to whole character move selection
+            selectCharAndBone(id, 'root', true);
             renderCharCards();
             renderTimeline();
             return charObj;
@@ -1699,27 +2395,6 @@
             }
         }
 
-        function removeCharacter(charId) {
-            if (state.characters.length <= 1) {
-                showToast('Musi pozostać min. 1 postać.');
-                return;
-            }
-            const idx = state.characters.findIndex(c => c.id === charId);
-            if (idx === -1) return;
-
-            recordUndo();
-            const c = state.characters[idx];
-            if (state.selectedCharId === charId) transformControls.detach();
-            scene.remove(c.rig.root);
-            state.characters.splice(idx, 1);
-
-            if (state.selectedCharId === charId) {
-                selectCharAndBone(state.characters[Math.max(0, idx - 1)].id, 'root', true);
-            }
-            renderCharCards();
-            renderTimeline();
-        }
-
         async function loadNickSkin(charId, nick) {
             const clean = nick.trim();
             const charObj = state.characters.find(c => c.id === charId);
@@ -1731,7 +2406,7 @@
                 charObj.skinLabel = 'Szary skin';
                 rebuildRig(charObj);
                 renderCharCards();
-                showToast('Przywrócono szary skin.');
+                showToast('Przywrocono szary skin.');
                 return;
             }
 
@@ -1758,7 +2433,7 @@
                     renderCharCards();
                     renderTimeline();
                     updateHUD();
-                    showToast(`Załadowano skin: ${clean}`);
+                    showToast(`Zaladowano skin: ${clean}`);
                     return;
                 } catch (_) {}
             }
@@ -1787,7 +2462,7 @@
         }
 
         /**
-         * 7. POSE & KEYFRAME INTERPOLATION + SMART "K" STEP ADVANCE
+         * 9. POSE, KEYFRAMES & TIMELINE
          */
         function getCharacterPose(charObj) {
             const pose = {};
@@ -1904,7 +2579,6 @@
                 state.selectedKeyframe = { charId: charObj.id, time: tSnap };
             }
 
-            // Advance playhead by configured step
             const step = parseFloat(state.keyStep) || 0;
             if (step > 0) {
                 const nextT = Number((tSnap + step).toFixed(2));
@@ -1929,7 +2603,7 @@
             }
             const charObj = state.characters.find(c => c.id === state.selectedKeyframe.charId);
             if (!charObj || charObj.keyframes.length <= 1) {
-                showToast('Postać musi mieć min. 1 klatkę.');
+                showToast('Postac musi miec min. 1 klatke.');
                 return;
             }
             recordUndo();
@@ -1937,12 +2611,9 @@
             state.selectedKeyframe = null;
             evaluateAnimationAt(state.currentTime);
             renderTimeline();
-            showToast('Usunięto klatkę.');
+            showToast('Usunieto klatke.');
         }
 
-        /**
-         * 8. SELECTION, WHOLE-SKIN MOVEMENT & INSPECTOR SYNC
-         */
         function getSelectedCharacter() {
             return state.characters.find(c => c.id === state.selectedCharId) || null;
         }
@@ -1954,7 +2625,6 @@
             state.selectedCharId = charId;
             state.selectedBone = boneKey;
 
-            // Automatically switch gizmo to Translate when moving whole character ('root'), or Rotate for joints
             if (boneKey === 'root') {
                 setGizmoMode('translate');
             } else {
@@ -2035,8 +2705,17 @@
         }
 
         /**
-         * 9. UI RENDERING, TIMELINE & VIEWPORT INTERACTION
+         * 10. UI RENDERING, TIMELINE & 3D BOARD INTERACTION
          */
+        function hashString(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return h >>> 0;
+        }
+
         function escHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2054,15 +2733,17 @@
             const modeEl = document.getElementById('hudModeText');
             const targetEl = document.getElementById('hudTargetText');
             const camEl = document.getElementById('hudCamText');
+            const hintEl = document.getElementById('hudEditorHint');
 
-            if (state.mode === 'map') {
-                const bDef = BLOCK_TYPES.find(b => b.id === state.selectedBlock);
-                modeEl.textContent = 'EDYCJA MAPY';
-                targetEl.textContent = state.mapTool === 'erase'
-                    ? 'Narzędzie: Usuwanie bloków'
-                    : `Blok: ${bDef ? bDef.name : state.selectedBlock}`;
+            if (state.mode === 'world') {
+                modeEl.textContent = `EDYTOR MAPY [${state.mapTool.toUpperCase()}]`;
+                const def = BLOCK_BY_KEY.get(state.selectedBlockKey);
+                targetEl.textContent = `${def ? def.name : state.selectedBlockKey} | Y:${state.buildPlaneY} | ${state.boardBlocks.size} bl.`;
+                hintEl.classList.remove('hidden');
             } else {
                 modeEl.textContent = 'ANIMACJA';
+                hintEl.classList.add('hidden');
+                hoverBox.visible = false;
                 if (state.airCameraTargetSelected) {
                     targetEl.textContent = 'Kamera w powietrzu (Przesuwanie)';
                 } else {
@@ -2086,18 +2767,12 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 box.classList.add('hidden');
-            }, 2400);
+            }, 2200);
         }
 
         function updatePlayBtnUI() {
             const btn = document.getElementById('btnPlayPause');
             if (btn) btn.innerHTML = state.isPlaying ? '&#10074;&#10074;' : '&#9654;';
-        }
-
-        function updateMapToolUI() {
-            document.getElementById('mapPlaceToolBtn').classList.toggle('rm-btn-active', state.mapTool === 'place');
-            document.getElementById('mapEraseToolBtn').classList.toggle('rm-btn-active', state.mapTool === 'erase');
-            updateHUD();
         }
 
         function createSkyTex(preset) {
@@ -2138,49 +2813,61 @@
 
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-1">
-                        <button class="char-select-btn text-left font-semibold text-[11px] truncate flex-1 ${isSel ? 'text-white' : 'text-[#cbd5e1]'} cursor-pointer">
+                        <button type="button" class="char-select-btn text-left font-semibold text-[11px] truncate flex-1 ${isSel ? 'text-white' : 'text-[#cbd5e1]'} cursor-pointer">
                             ${escHtml(charObj.name)}
                         </button>
-                        <button class="char-move-whole-btn rm-btn h-[16px] px-1 text-[9px] ${isSel && state.selectedBone === 'root' ? 'rm-btn-active' : ''}" title="Zaznacz całą postać i przenieś">
-                            Przenieś
+                        <button type="button" class="char-move-whole-btn rm-btn h-[16px] px-1 text-[9px] ${isSel && state.selectedBone === 'root' ? 'rm-btn-active' : ''}" title="Zaznacz cala postac i przenies">
+                            Przenies
                         </button>
-                        ${state.characters.length > 1 ? `<button class="char-del-btn rm-btn rm-btn-danger h-[16px] px-1 text-[9px]" title="Usuń postać">X</button>` : ''}
                     </div>
-                    <div class="flex items-center gap-1">
-                        <input type="text" class="char-nick-inp flex-1 px-1" placeholder="Nick MC lub puste = szary" value="${escHtml(charObj.nickInput)}">
-                        <button class="char-nick-load-btn rm-btn h-[20px] px-1.5">OK</button>
-                    </div>
-                    <div class="flex items-center justify-between gap-1">
-                        <label class="rm-btn flex-1 h-[18px] cursor-pointer truncate">
-                            <span>Wgraj .png</span>
-                            <input type="file" accept=".png,image/png" class="char-png-inp hidden">
-                        </label>
-                        <button class="char-slim-btn rm-btn h-[18px] px-1.5 text-[9px] ${charObj.slim ? 'rm-btn-active' : ''}" title="Szerokość rąk (4px / 3px)">
-                            ${charObj.slim ? '3px' : '4px'}
-                        </button>
-                        <button class="char-ov-btn rm-btn h-[18px] px-1.5 text-[9px] ${charObj.showOverlay ? 'rm-btn-active' : ''}" title="Druga warstwa skina">
-                            2W
-                        </button>
+                    <div class="flex items-start gap-1.5">
+                        <canvas class="char-skin-preview w-9 h-9 bg-[#0e1014] border border-[#2b2f38] shrink-0" width="36" height="36" style="image-rendering:pixelated" title="Podglad skina"></canvas>
+                        <div class="flex-1 min-w-0 space-y-1">
+                            <div class="flex items-center gap-1">
+                                <input type="text" class="char-nick-inp flex-1 min-w-0 px-1" placeholder="Nick MC lub puste = szary" value="${escHtml(charObj.nickInput)}">
+                                <button type="button" class="char-nick-load-btn rm-btn h-[20px] px-1.5">OK</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-1">
+                                <label class="rm-btn flex-1 h-[18px] cursor-pointer truncate">
+                                    <span>Wgraj .png</span>
+                                    <input type="file" accept=".png,image/png" class="char-png-inp hidden">
+                                </label>
+                                <button type="button" class="char-slim-btn rm-btn h-[18px] px-1.5 text-[9px] ${charObj.slim ? 'rm-btn-active' : ''}" title="Szerokosc rak (4px / 3px)">
+                                    ${charObj.slim ? '3px' : '4px'}
+                                </button>
+                                <button type="button" class="char-ov-btn rm-btn h-[18px] px-1.5 text-[9px] ${charObj.showOverlay ? 'rm-btn-active' : ''}" title="Druga warstwa skina">
+                                    2W
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <div class="text-[9px] mono text-[#9499a6] truncate">${escHtml(charObj.skinLabel)}</div>
                 `;
+
+                const prevCnv = card.querySelector('.char-skin-preview');
+                if (prevCnv && charObj.skinCanvas) {
+                    const pctx = prevCnv.getContext('2d');
+                    pctx.imageSmoothingEnabled = false;
+                    pctx.clearRect(0, 0, prevCnv.width, prevCnv.height);
+                    pctx.drawImage(charObj.skinCanvas, 8, 8, 8, 8, 12, 2, 12, 12);
+                    if (charObj.showOverlay) {
+                        pctx.drawImage(charObj.skinCanvas, 40, 8, 8, 8, 12, 2, 12, 12);
+                    }
+                    pctx.drawImage(charObj.skinCanvas, 20, 20, 8, 12, 12, 14, 12, 16);
+                    pctx.drawImage(charObj.skinCanvas, 44, 20, 4, 12, 6, 14, 6, 16);
+                    pctx.drawImage(charObj.skinCanvas, 36, 52, 4, 12, 24, 14, 6, 16);
+                    pctx.drawImage(charObj.skinCanvas, 4, 20, 4, 6, 12, 30, 6, 6);
+                    pctx.drawImage(charObj.skinCanvas, 20, 52, 4, 6, 18, 30, 6, 6);
+                }
 
                 card.querySelector('.char-select-btn').addEventListener('click', () => {
                     selectCharAndBone(charObj.id, state.selectedBone || 'root');
                 });
 
-                card.querySelector('.char-move-whole-btn').addEventListener('click', (e) => {
-                    e.stopPropagation();
+                card.querySelector('.char-move-whole-btn').addEventListener('click', () => {
                     selectCharAndBone(charObj.id, 'root');
+                    setGizmoMode('translate');
                 });
-
-                const delBtn = card.querySelector('.char-del-btn');
-                if (delBtn) {
-                    delBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        removeCharacter(charObj.id);
-                    });
-                }
 
                 const nickInp = card.querySelector('.char-nick-inp');
                 const nickBtn = card.querySelector('.char-nick-load-btn');
@@ -2300,7 +2987,6 @@
             updatePlayheadNeedle();
         }
 
-        // Scrubbing on Ruler & Lanes
         let isScrubbing = false;
         function scrubFromClientX(clientX) {
             const scrollEl = document.getElementById('tlScrollContainer');
@@ -2328,41 +3014,143 @@
             isScrubbing = false;
         });
 
-        // Raycasting on 3D Viewport (Character Limb/Root selection, Air Camera selection, Voxel Floor editing)
+        // Raycasting for 3D Block Board Editing & Character Bone Selection
         const raycaster = new THREE.Raycaster();
         let pointerDownPos = { x: 0, y: 0 };
+        let isCtrlHeld = false;
+
+        function getNormalizedPointer(clientX, clientY) {
+            const rect = viewportCanvas.getBoundingClientRect();
+            const w = Math.max(1, rect.width);
+            const h = Math.max(1, rect.height);
+            return new THREE.Vector2(
+                ((clientX - rect.left) / w) * 2 - 1,
+                -((clientY - rect.top) / h) * 2 + 1
+            );
+        }
+
+        function stabilizeCameraAndControls() {
+            // Keep current camera position and target intact; only clear pan/damping impulse safely
+            const keepPos = camera.position.clone();
+            const keepTarget = orbitControls.target.clone();
+            const prevDamping = orbitControls.enableDamping;
+            orbitControls.enableDamping = false;
+            orbitControls.enablePan = false;
+            camera.position.copy(keepPos);
+            orbitControls.target.copy(keepTarget);
+            orbitControls.update();
+            orbitControls.enableDamping = prevDamping;
+        }
+
+        function computeBoardTargetFromClientXY(clientX, clientY) {
+            const rect = viewportCanvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return null;
+
+            const mouse = getNormalizedPointer(clientX, clientY);
+            raycaster.setFromCamera(mouse, getActiveRenderCamera());
+
+            const blockHits = raycaster.intersectObjects(worldGroup.children, false);
+            if (blockHits.length > 0) {
+                const hit = blockHits[0];
+                const n = hit.face ? hit.face.normal : new THREE.Vector3(0, 1, 0);
+                // Slightly inset along -normal to find the hit block coordinate
+                const insidePt = hit.point.clone().addScaledVector(n, -0.05);
+                const bx = Math.floor(insidePt.x);
+                const by = Math.floor(insidePt.y);
+                const bz = Math.floor(insidePt.z);
+
+                // Adjacent coordinate along +normal for placing new blocks
+                const adjPt = hit.point.clone().addScaledVector(n, 0.05);
+                const ax = Math.floor(adjPt.x);
+                const ay = Math.floor(adjPt.y);
+                const az = Math.floor(adjPt.z);
+
+                return {
+                    hitCoord: [bx, by, bz],
+                    adjCoord: state.stackOnBlock ? [ax, ay, az] : [ax, state.buildPlaneY, az]
+                };
+            }
+
+            const planeHits = raycaster.intersectObject(buildPlaneMesh, false);
+            if (planeHits.length > 0) {
+                const pt = planeHits[0].point;
+                const px = Math.floor(pt.x);
+                const pz = Math.floor(pt.z);
+                const py = state.buildPlaneY;
+                return {
+                    hitCoord: null,
+                    adjCoord: [px, py, pz]
+                };
+            }
+
+            return null;
+        }
+
+        // Intercept Ctrl/Meta + wheel on viewport to prevent browser zoom and avoid runaway camera/map shifts
+        function handleCtrlWheel(e) {
+            if (!e.ctrlKey && !e.metaKey && !isCtrlHeld) return false;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const deltaStep = e.deltaY < 0 ? 1 : -1;
+            if (state.mode === 'world') {
+                updateBuildPlaneHeight(state.buildPlaneY + deltaStep);
+                updateHUD();
+                showToast(`Warstwa Y: ${state.buildPlaneY}`);
+            } else {
+                const offset = camera.position.clone().sub(orbitControls.target);
+                const dist = Math.max(0.01, offset.length());
+                const zoomFactor = deltaStep > 0 ? 0.9 : 1.11;
+                const clampedDist = Math.max(1.5, Math.min(85, dist * zoomFactor));
+                offset.normalize().multiplyScalar(clampedDist);
+                camera.position.copy(orbitControls.target).add(offset);
+                camera.updateMatrixWorld(true);
+            }
+            return true;
+        }
+
+        viewportArea.addEventListener('wheel', handleCtrlWheel, { passive: false, capture: true });
+        renderer.domElement.addEventListener('wheel', handleCtrlWheel, { passive: false, capture: true });
+
+        // Prevent browser page zoom when holding Ctrl/Meta + scrolling anywhere in the app
+        window.addEventListener('wheel', (e) => {
+            if (e.ctrlKey || e.metaKey || isCtrlHeld) {
+                e.preventDefault();
+            }
+        }, { passive: false, capture: true });
 
         viewportCanvas.addEventListener('pointerdown', (e) => {
             pointerDownPos = { x: e.clientX, y: e.clientY };
-
-            if (state.mode === 'map' && e.button === 2) {
-                const target = raycastVoxelTarget(e.clientX, e.clientY);
-                if (target && target.hitBlock) {
-                    recordUndo();
-                    const [vx, vy, vz] = target.targetPos;
-                    removeVoxelInternal(vx, vy, vz);
-                    updateVoxelCounterUI();
-                }
+            if (e.ctrlKey || e.metaKey) {
+                orbitControls.enablePan = false;
             }
         });
 
         viewportCanvas.addEventListener('pointermove', (e) => {
-            if (state.mode !== 'map' || state.mapTool !== 'place') {
-                ghostVoxelMesh.visible = false;
+            if (state.mode !== 'world' || e.buttons !== 0) {
+                hoverBox.visible = false;
                 return;
             }
-            const target = raycastVoxelTarget(e.clientX, e.clientY);
-            if (!target || !target.adjacentPos) {
-                ghostVoxelMesh.visible = false;
+            const info = computeBoardTargetFromClientXY(e.clientX, e.clientY);
+            const coordLbl = document.getElementById('hudHoverCoord');
+            if (!info) {
+                hoverBox.visible = false;
+                if (coordLbl) coordLbl.textContent = '-';
                 return;
             }
-            const [ax, ay, az] = target.adjacentPos;
-            ghostVoxelMesh.position.set(ax + 0.5, ay + 0.5, az + 0.5);
-            ghostVoxelMesh.visible = true;
-        });
 
-        viewportCanvas.addEventListener('contextmenu', (e) => {
-            if (state.mode === 'map') e.preventDefault();
+            let targetPos;
+            if (state.mapTool === 'remove' || state.mapTool === 'paint') {
+                targetPos = info.hitCoord || info.adjCoord;
+            } else {
+                targetPos = info.adjCoord;
+            }
+
+            if (targetPos) {
+                hoverBox.position.set(targetPos[0] + 0.5, targetPos[1] + 0.5, targetPos[2] + 0.5);
+                hoverBox.visible = true;
+                if (coordLbl) coordLbl.textContent = `X:${targetPos[0]} Y:${targetPos[1]} Z:${targetPos[2]}`;
+            }
         });
 
         viewportCanvas.addEventListener('click', (e) => {
@@ -2370,29 +3158,35 @@
             const movedDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
             if (movedDist > 5) return;
 
-            if (state.mode === 'map') {
-                const target = raycastVoxelTarget(e.clientX, e.clientY);
-                if (!target) return;
-                if (state.mapTool === 'erase') {
-                    if (target.hitBlock) {
+            if (state.mode === 'world') {
+                const info = computeBoardTargetFromClientXY(e.clientX, e.clientY);
+                if (!info) return;
+
+                if (state.mapTool === 'remove') {
+                    if (info.hitCoord && getBoardBlock(...info.hitCoord)) {
                         recordUndo();
-                        removeVoxelInternal(...target.targetPos);
-                        updateVoxelCounterUI();
+                        setBoardBlock(...info.hitCoord, null);
+                        rebuildBoardMesh();
                     }
-                } else if (target.adjacentPos) {
-                    recordUndo();
-                    const [ax, ay, az] = target.adjacentPos;
-                    setVoxelInternal(ax, ay, az, state.selectedBlock);
-                    updateVoxelCounterUI();
+                } else if (state.mapTool === 'paint') {
+                    if (info.hitCoord && getBoardBlock(...info.hitCoord)) {
+                        recordUndo();
+                        setBoardBlock(...info.hitCoord, state.selectedBlockKey);
+                        rebuildBoardMesh();
+                    }
+                } else {
+                    // 'place' tool
+                    if (info.adjCoord) {
+                        recordUndo();
+                        setBoardBlock(...info.adjCoord, state.selectedBlockKey);
+                        rebuildBoardMesh();
+                    }
                 }
                 return;
             }
 
-            const rect = viewportCanvas.getBoundingClientRect();
-            const mouse = new THREE.Vector2(
-                ((e.clientX - rect.left) / rect.width) * 2 - 1,
-                -((e.clientY - rect.top) / rect.height) * 2 + 1
-            );
+            // Animation mode selection
+            const mouse = getNormalizedPointer(e.clientX, e.clientY);
             raycaster.setFromCamera(mouse, getActiveRenderCamera());
 
             const pickables = [airCameraRig.children[0], airCameraRig.children[1]];
@@ -2420,7 +3214,7 @@
         });
 
         /**
-         * 10. MP4 / WEBM VIDEO EXPORT
+         * 11. MP4 / WEBM VIDEO EXPORT
          */
         async function exportVideoMp4() {
             if (state.isExporting) return;
@@ -2451,12 +3245,12 @@
             const prevGridVis = gridHelper.visible;
             const prevGizmoVis = transformControls.visible;
             const prevCamRigVis = airCameraRig.visible;
-            const prevGhostVis = ghostVoxelMesh.visible;
+            const prevHoverVis = hoverBox.visible;
             const prevTime = state.currentTime;
 
             transformControls.detach();
             transformControls.visible = false;
-            ghostVoxelMesh.visible = false;
+            hoverBox.visible = false;
             if (hideGrid) gridHelper.visible = false;
             if (state.activeCameraMode === 'air') airCameraRig.visible = false;
 
@@ -2530,7 +3324,7 @@
             gridHelper.visible = prevGridVis;
             transformControls.visible = prevGizmoVis;
             airCameraRig.visible = prevCamRigVis;
-            ghostVoxelMesh.visible = prevGhostVis;
+            hoverBox.visible = prevHoverVis;
             setTimelineTime(prevTime);
 
             const c = getSelectedCharacter();
@@ -2545,26 +3339,42 @@
         }
 
         /**
-         * 11. WORKSPACE MODE, COLLAPSIBLE SECTIONS & F1 GUI TOGGLE
+         * 12. RESPONSIVE STRETCHING, WORKSPACE MODE & EVENT LISTENERS
          */
+        function resizeViewport() {
+            const w = viewportArea.clientWidth;
+            const h = viewportArea.clientHeight;
+            if (w <= 0 || h <= 0) return;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+        }
+
+        const resizeObserver = new ResizeObserver(() => {
+            resizeViewport();
+        });
+        resizeObserver.observe(viewportArea);
+
         function setWorkspaceMode(mode) {
             state.mode = mode;
-            const isMap = mode === 'map';
+            const isWorld = mode === 'world';
 
-            document.getElementById('modeAnimBtn').classList.toggle('active', !isMap);
-            document.getElementById('modeMapBtn').classList.toggle('active', isMap);
+            document.getElementById('modeAnimBtn').classList.toggle('active', !isWorld);
+            document.getElementById('modeWorldBtn').classList.toggle('active', isWorld);
 
-            document.getElementById('inspectorAnimView').classList.toggle('hidden', isMap);
-            document.getElementById('inspectorMapView').classList.toggle('hidden', !isMap);
-            document.getElementById('bottomTimelinePanel').classList.toggle('hidden', isMap || !state.guiVisible);
+            document.getElementById('inspectorAnimView').classList.toggle('hidden', isWorld);
+            document.getElementById('inspectorWorldView').classList.toggle('hidden', !isWorld);
+            document.getElementById('bottomTimelinePanel').classList.toggle('hidden', isWorld || !state.guiVisible);
 
-            if (isMap) {
+            if (isWorld) {
                 state.isPlaying = false;
                 updatePlayBtnUI();
                 transformControls.detach();
                 if (state.activeCameraMode === 'air') setCameraViewMode('free');
+                renderMc188BlockCatalog();
+                updateActiveBlockUI();
             } else {
-                ghostVoxelMesh.visible = false;
+                hoverBox.visible = false;
                 const c = getSelectedCharacter();
                 if (state.gizmoVisible && c) transformControls.attach(c.rig.bones[state.selectedBone]);
             }
@@ -2581,20 +3391,11 @@
             const restoreBtn = document.getElementById('restoreGuiFloatingBtn');
 
             sidebar.classList.toggle('hidden', !state.guiVisible);
-            timeline.classList.toggle('hidden', !state.guiVisible || state.mode === 'map');
+            timeline.classList.toggle('hidden', !state.guiVisible || state.mode === 'world');
             hud.classList.toggle('hidden', !state.guiVisible);
             restoreBtn.classList.toggle('hidden', state.guiVisible);
 
             resizeViewport();
-        }
-
-        function resizeViewport() {
-            const w = viewportArea.clientWidth;
-            const h = viewportArea.clientHeight;
-            if (w <= 0 || h <= 0) return;
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-            renderer.setSize(w, h, false);
         }
 
         document.querySelectorAll('.section-toggle').forEach(hdr => {
@@ -2606,12 +3407,13 @@
                 if (!body) return;
                 const willHide = !body.classList.contains('hidden');
                 body.classList.toggle('hidden', willHide);
-                if (arrow) arrow.textContent = willHide ? '▸' : '▾';
+                if (arrow) arrow.textContent = willHide ? '>' : 'v';
+                resizeViewport();
             });
         });
 
         document.getElementById('modeAnimBtn').addEventListener('click', () => setWorkspaceMode('anim'));
-        document.getElementById('modeMapBtn').addEventListener('click', () => setWorkspaceMode('map'));
+        document.getElementById('modeWorldBtn').addEventListener('click', () => setWorkspaceMode('world'));
         document.getElementById('undoBtn').addEventListener('click', performUndo);
         document.getElementById('redoBtn').addEventListener('click', performRedo);
         document.getElementById('toggleGuiBtn').addEventListener('click', toggleGuiPanels);
@@ -2619,8 +3421,8 @@
 
         document.getElementById('resetCameraBtn').addEventListener('click', () => {
             setCameraViewMode('free');
-            camera.position.set(5.5, 4.5, 6.8);
-            orbitControls.target.set(0, 1.4, 0);
+            camera.position.set(7.5, 6.2, 9.5);
+            orbitControls.target.set(0, 1.2, 0);
             orbitControls.update();
         });
 
@@ -2715,22 +3517,22 @@
             const c = getSelectedCharacter();
             if (!c) return;
             state.clipboardPose = getCharacterPose(c);
-            showToast('Skopiowano pozę postaci.');
+            showToast('Skopiowano poze postaci.');
         });
 
         document.getElementById('pastePoseBtn').addEventListener('click', () => {
             const c = getSelectedCharacter();
             if (!c || !state.clipboardPose) {
-                showToast('Najpierw skopiuj pozę.');
+                showToast('Najpierw skopiuj poze.');
                 return;
             }
             recordUndo();
             applyPoseToCharacter(c, JSON.parse(JSON.stringify(state.clipboardPose)));
             syncInspectorFromActiveBone();
-            showToast('Wklejono pozę.');
+            showToast('Wklejono poze.');
         });
 
-        // Air Camera Controls & Live Movement
+        // Air Camera Controls
         document.getElementById('camViewFreeBtn').addEventListener('click', () => setCameraViewMode('free'));
         document.getElementById('camViewAirBtn').addEventListener('click', () => setCameraViewMode('air'));
         document.getElementById('camSelectGizmoBtn').addEventListener('click', (e) => {
@@ -2748,7 +3550,7 @@
             applyAirCamTransformFromState();
             syncAirCamInputs();
             selectAirCameraForMove();
-            showToast('Umieszczono kamerę w powietrzu.');
+            showToast('Umieszczono kamere w powietrzu.');
         });
 
         document.getElementById('camResetAirBtn').addEventListener('click', () => {
@@ -2756,7 +3558,7 @@
             state.airCam = { pos: [0, 4.5, 7.5], yaw: 0, pitch: -18 };
             applyAirCamTransformFromState();
             syncAirCamInputs();
-            showToast('Zresetowano pozycję kamery.');
+            showToast('Zresetowano pozycje kamery.');
         });
 
         document.getElementById('chkShowAirCamRig').addEventListener('change', (e) => {
@@ -2782,14 +3584,8 @@
         sldPitch.addEventListener('input', () => { inpPitch.value = sldPitch.value; state.airCam.pitch = parseFloat(sldPitch.value) || 0; applyAirCamTransformFromState(); });
         inpPitch.addEventListener('change', () => { recordUndo(); sldPitch.value = inpPitch.value; state.airCam.pitch = parseFloat(inpPitch.value) || 0; applyAirCamTransformFromState(); });
 
-        // Search filter for Minecraft 26.2 block catalog
-        document.getElementById('mapBlockSearchInput').addEventListener('input', (e) => {
-            state.blockSearch = e.target.value;
-            renderMapBlockPalette();
-        });
-
         // Visuals & Background
-        document.getElementById('chkRenderFloor').addEventListener('change', (e) => { voxelsGroup.visible = e.target.checked; });
+        document.getElementById('chkRenderWorld').addEventListener('change', (e) => { worldGroup.visible = e.target.checked; });
         document.getElementById('chkRenderGrid').addEventListener('change', (e) => { gridHelper.visible = e.target.checked; });
         document.getElementById('chkRenderShadows').addEventListener('change', (e) => {
             renderer.shadowMap.enabled = e.target.checked;
@@ -2843,7 +3639,7 @@
                     tex.needsUpdate = true;
                     state.bgImageTex = tex;
                     scene.background = tex;
-                    showToast('Ustawiono obraz tła.');
+                    showToast('Ustawiono obraz tla.');
                 };
                 img.src = ev.target.result;
             };
@@ -2854,42 +3650,55 @@
             const deg = parseFloat(e.target.value);
             document.getElementById('sunAngleLabel').textContent = deg + '°';
             const rad = THREE.MathUtils.degToRad(deg);
-            sunLight.position.set(Math.cos(rad) * 10, 14, Math.sin(rad) * 10);
+            sunLight.position.set(Math.cos(rad) * 14, 24, Math.sin(rad) * 14);
         });
 
-        // Map & Editable Floor Tools
-        document.getElementById('mapPlaceToolBtn').addEventListener('click', () => { state.mapTool = 'place'; updateMapToolUI(); });
-        document.getElementById('mapEraseToolBtn').addEventListener('click', () => { state.mapTool = 'erase'; updateMapToolUI(); });
+        // Map Editor Controls Listeners
+        document.querySelectorAll('.map-tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => setMapTool(btn.dataset.tool));
+        });
 
-        document.getElementById('floorFillSelectedBtn').addEventListener('click', () => {
-            recordUndo();
-            for (let x = -8; x < 8; x++) {
-                for (let z = -8; z < 8; z++) {
-                    setVoxelInternal(x, 0, z, state.selectedBlock);
-                }
+        document.getElementById('buildPlaneYInput').addEventListener('change', (e) => {
+            updateBuildPlaneHeight(e.target.value);
+        });
+
+        document.getElementById('chkStackOnBlock').addEventListener('change', (e) => {
+            state.stackOnBlock = e.target.checked;
+        });
+
+        document.getElementById('presetFlatGrassBtn').addEventListener('click', () => generateFlatBoard('grass_block', 'dirt'));
+        document.getElementById('presetStoneArenaBtn').addEventListener('click', () => generateFlatBoard('stone', 'cobblestone'));
+        document.getElementById('fillCurrentLayerBtn').addEventListener('click', fillCurrentLayerWithActiveBlock);
+        document.getElementById('resizeBoard16Btn').addEventListener('click', () => setBoardSize(16));
+        document.getElementById('resizeBoard32Btn').addEventListener('click', () => setBoardSize(32));
+        document.getElementById('clearBoardBtn').addEventListener('click', clearBoardBlocks);
+
+        document.getElementById('blockSearchInput').addEventListener('input', renderMc188BlockCatalog);
+        document.getElementById('blockCategorySelect').addEventListener('change', renderMc188BlockCatalog);
+
+        // Custom Texture Pack Listeners
+        document.getElementById('texPackZipInput').addEventListener('change', async (e) => {
+            if (e.target.files && e.target.files[0]) {
+                await handleTexturePackZipUpload(e.target.files[0]);
             }
-            updateVoxelCounterUI();
-            showToast('Wypełniono podłogę wybranym blokiem.');
-        });
-
-        document.getElementById('floorResetDefaultBtn').addEventListener('click', () => {
-            recordUndo();
-            buildDefaultEditableFloor();
-            showToast('Przywrócono domyślną podłogę z trawy.');
-        });
-
-        document.getElementById('mapClearAllBtn').addEventListener('click', () => {
-            if (state.voxels.size === 0) return;
-            recordUndo();
-            clearAllVoxelsInternal();
-            updateVoxelCounterUI();
-            showToast('Usunięto wszystkie bloki.');
-        });
-
-        document.getElementById('exportMapBtn').addEventListener('click', exportMapMcmap);
-        document.getElementById('importMapInput').addEventListener('change', (e) => {
-            if (e.target.files[0]) importMapMcmap(e.target.files[0]);
             e.target.value = '';
+        });
+
+        document.getElementById('texSinglePngInput').addEventListener('change', async (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                await handleSinglePngTexturesUpload(e.target.files);
+            }
+            e.target.value = '';
+        });
+
+        document.getElementById('resetTexturesBtn').addEventListener('click', () => {
+            recordUndo();
+            state.customTextures.clear();
+            state.biomeGrassTint = '#79b859';
+            state.biomeFoliageTint = '#599c2c';
+            state.texturePackName = 'Old Default (1.13.2)';
+            rebuildAllBlockMaterialsAndMeshes();
+            showToast('Przywrocono tekstury Old Default (1.13.2).');
         });
 
         // Timeline Transport & Keyframes
@@ -2932,8 +3741,13 @@
         document.getElementById('cancelExportBtn').addEventListener('click', () => { if (!state.isExporting) document.getElementById('exportModal').classList.add('hidden'); });
         document.getElementById('startExportBtn').addEventListener('click', exportVideoMp4);
 
-        // Global Shortcuts
+        // Global Shortcuts & Modifier State Stabilization
         window.addEventListener('keydown', (e) => {
+            if (e.key === 'Control' || e.key === 'Meta') {
+                isCtrlHeld = true;
+                orbitControls.enablePan = false;
+            }
+
             const typing = (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT');
 
             if (e.key === 'F1') {
@@ -2970,10 +3784,23 @@
             }
         });
 
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'Control' || e.key === 'Meta') {
+                isCtrlHeld = false;
+                stabilizeCameraAndControls();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            isCtrlHeld = false;
+            isScrubbing = false;
+            stabilizeCameraAndControls();
+        });
+
         window.addEventListener('resize', resizeViewport);
 
         /**
-         * 12. RENDER LOOP & STARTUP
+         * 13. RENDER LOOP & STARTUP
          */
         let lastTs = performance.now();
         function animate(now) {
@@ -2992,12 +3819,42 @@
             if (!state.isExporting) renderer.render(scene, activeCam);
         }
 
+        function seedInitialBoard188() {
+            state.boardBlocks.clear();
+            const half = Math.floor(state.boardSize / 2);
+            for (let z = -half; z < half; z++) {
+                for (let x = -half; x < half; x++) {
+                    setBoardBlock(x, -1, z, 'dirt');
+                    setBoardBlock(x, 0, z, 'grass_block');
+                }
+            }
+            // Small starter 1.8.8 build landmarks on the board
+            for (let y = 1; y <= 4; y++) {
+                setBoardBlock(5, y, -4, 'oak_log');
+            }
+            for (let dy = 4; dy <= 5; dy++) {
+                for (let dz = -5; dz <= -3; dz++) {
+                    for (let dx = 4; dx <= 6; dx++) {
+                        if (dy === 5 && Math.abs(dx - 5) + Math.abs(dz + 4) > 1) continue;
+                        if (dx === 5 && dy === 4 && dz === -4) continue;
+                        setBoardBlock(dx, dy, dz, 'oak_leaves');
+                    }
+                }
+            }
+            setBoardBlock(-4, 1, -4, 'crafting_table');
+            setBoardBlock(-3, 1, -4, 'furnace');
+            setBoardBlock(-2, 1, -4, 'tnt');
+            rebuildBoardMesh();
+        }
+
         window.onload = () => {
             applyAirCamTransformFromState();
             syncAirCamInputs();
-            initMapBlockPalette();
-            buildDefaultEditableFloor();
-            addCharacter('Postać #1', 0, true);
+            seedInitialBoard188();
+            updateActiveBlockUI();
+            renderMc188BlockCatalog();
+            addCharacter('Postac #1', 0, true);
+            resizeViewport();
             updateUndoRedoUI();
             requestAnimationFrame(animate);
         };
