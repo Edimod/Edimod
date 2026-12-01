@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edimod Przerobione...</title>
+
+    <link rel="manifest" href="/Edimod/manifest.json">
+    <link rel="icon" type="image/png" href="edimod-logo.png">
+    <link rel="stylesheet" href="main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #283548;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-blue: #38bdf8;
+            --accent-purple: #818cf8;
+            --accent-gold: #fbbf24;
+            --accent-green: #34d399;
+            --accent-red: #f87171;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        h1, h2, .section-title, .game-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a 45%, #090d16 100%);
+            color: var(--text-main);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            text-decoration: none;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-home:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(-3px);
+        }
+
+        .section-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8, #a855f7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .balance-display {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-topup {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-topup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.45);
+            filter: brightness(1.08);
+        }
+
+        .btn-topup:active {
+            transform: scale(0.96);
+        }
+
+        /* --- WYSZUKIWARKA --- */
+        .controls-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px 10px 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* --- SIATKA GIER --- */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 18px;
+            width: 100%;
+        }
+
+        .game-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px 14px;
+            aspect-ratio: 1 / 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        box-shadow 0.25s ease, 
+                        border-color 0.25s ease,
+                        background 0.25s ease;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top, rgba(56, 189, 248, 0.14), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            background: var(--bg-card-hover);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35), 0 0 15px rgba(56, 189, 248, 0.15);
+        }
+
+        .game-card:hover::before {
+            opacity: 1;
+        }
+
+        .game-card:hover .game-icon {
+            transform: scale(1.15) rotate(-4deg);
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1;
+        }
+
+        .game-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.25;
+            z-index: 1;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            grid-column: 1 / -1;
+        }
+
+        /* --- MODAL DOŁADOWANIA --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(9, 13, 22, 0.75);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            animation: modalPop 0.22s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-box h2 {
+            color: var(--text-main);
+            font-size: 1.7rem;
+            margin-bottom: 6px;
+        }
+
+        .modal-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .click-area {
+            margin: 22px 0;
+            padding: 32px 20px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 2px dashed var(--accent-blue);
+            border-radius: 18px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.12s ease;
+        }
+
+        .click-area:hover {
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .click-area:active {
+            transform: scale(0.96);
+            background: rgba(56, 189, 248, 0.18);
+        }
+
+        .click-area.reward-flash {
+            border-color: var(--accent-green);
+            background: rgba(52, 211, 153, 0.2) !important;
+        }
+
+        .click-prompt {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .click-counter {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-top: 8px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            margin-top: 14px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            border-radius: 999px;
+            transition: width 0.15s ease;
+        }
+
+        .btn-close {
+            width: 100%;
+            padding: 12px 20px;
+            background: rgba(248, 113, 113, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-close:hover {
+            background: var(--accent-red);
+            color: #0f172a;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            .section-title { font-size: 1.9rem; }
+            .wallet-panel { width: 100%; justify-content: space-between; }
+            .search-box { max-width: 100%; }
+            .games-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        }
+    </style>
+</head>   
+<body>
+
+
+
+        <main>
+            <div class="games-grid" id="gamesGrid">
+                <a  href="aternos.html" class="game-card">   
+                    <span class="game-icon">
+                    <img src="https://aternos.gmbh/img/logo-blue.png" alt="T-RigCraft" style="width: 48px; height: 48px; object-fit: contain;">
+                    </span>
+                    <span class="game-title">Aternos</span>
+                </a>
+
+                <a href="ose.html" class="game-card">
+                    <span class="game-icon">
+                    <img src="data:image/jpeg;base64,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" alt="T-RigCraft" style="width: 48px; height: 48px; object-fit: contain;">
+                    </span>
+                    <span class="game-title">OSE</span>
+                </a>
+
+
+    <div class="custom-cursor site-wide"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>
