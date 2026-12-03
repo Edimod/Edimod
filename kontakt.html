@@ -12,6 +12,18 @@
     <link rel="stylesheet" href="main.css">
 
     <style>
+        .site-footer {
+            background-color: #ffffff;
+            color: #1a1a1a;
+            padding: 20px 24px;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 40px;
+        }
+
+        .site-footer table {
+            margin: 0 auto;
+        }
+
         body {
             background-color: #000000;
             color: #ffffff;
@@ -76,8 +88,8 @@
             margin-bottom: 15px;
         }
         
-        /* Styl boksu IP i przycisku kopiowania */
-        .ip-copy-box {
+        /* Styl boksu e-maila i przycisku kopiowania */
+        .email-copy-box {
             display: inline-flex;
             align-items: center;
             background: #1a1a1a;
@@ -87,12 +99,12 @@
             gap: 15px;
             margin-top: 5px;
         }
-        .ip-copy-box code {
+        .email-copy-box code {
             color: #ff3366;
             font-weight: bold;
             font-size: 16px;
         }
-        .ip-copy-box button {
+        .email-copy-box button {
             background: #ff3366;
             color: white;
             border: none;
@@ -102,7 +114,7 @@
             font-weight: bold;
             transition: background 0.2s ease;
         }
-        .ip-copy-box button:hover {
+        .email-copy-box button:hover {
             background: #e02e5b;
         }
 
@@ -157,21 +169,14 @@
 </header>
 
 <main class="terms-content">
-    <h1>Aetheris SMP</h1>
-
-    <h2>Konfiguracja NPC i nie któruch skryptów</h2>
-    <p>skile109.</p>
-
-    <h2>Dalsze skrypty i host servera</h2>
-    <p>Olek230816.</p>
-
-    <h2>IP Servera</h2>
-    <p>Kliknij przycisk, aby skopiować adres IP:</p>
+    <h1>Kontakt</h1>
+    <h2>Kontakt / Email</h2>
+    <p>Kliknij przycisk, aby skopiować adres e-mail:</p>
     
-    <!-- Sekcja IP z działającym kopiowaniem -->
-    <div class="ip-copy-box">
-        <code id="serverIp">yyy narazie nie ma :c</code> <!-- Zmień na swoje IP jeśli jest inne -->
-        <button onclick="copyServerIP()">Skopiuj IP</button>
+    <!-- Sekcja Email z działającym kopiowaniem -->
+    <div class="email-copy-box">
+        <code id="email">edimod@proton.me</code>
+        <button onclick="copyEmail()">Skopiuj Email</button>
     </div>
 
     <div>
@@ -180,7 +185,7 @@
 </main>
 
 <!-- Powiadomienie o skopiowaniu (Toast) -->
-<div id="copyToast">Skopiowano IP do schowka!</div>
+<div id="copyToast">Skopiowano email do schowka!</div>
 
 <!-- Customowy kursor -->
 <div class="custom-cursor site-wide"></div>
@@ -190,11 +195,11 @@
 
 <!-- Skrypt obsługujący kopiowanie i komunikat -->
 <script>
-function copyServerIP() {
-    const ipText = document.getElementById("serverIp").innerText;
+function copyEmail() {
+    const emailText = document.getElementById("email").innerText;
     const toast = document.getElementById("copyToast");
 
-    navigator.clipboard.writeText(ipText).then(() => {
+    navigator.clipboard.writeText(emailText).then(() => {
         // Pokaż komunikat
         toast.classList.add("show");
 
@@ -208,5 +213,22 @@ function copyServerIP() {
 }
 </script>
 
+<footer class="site-footer">
+  <!-- Email signature — generated with RGE Signature -->
+  <table cellpadding="0" cellspacing="0" style="font-family:Arial, Helvetica, sans-serif;color:#1a1a1a;font-size:14px;line-height:1.4;background-color:#ffffff;">
+   <tr>
+    <td style="padding-right:16px;vertical-align:top;"><img src="https://edimod.sitey.my/edimod-logo.png" width="78" height="78" alt="Edimod" style="display:block;width:78px;height:78px;border-radius:12px;object-fit:cover;border:0;" /></td>
+    <td style="border-left:3px solid #0f172a;padding-left:16px;vertical-align:top;">
+      <div style="font-size:17px;font-weight:bold;color:#1a1a1a;">Edimod</div>
+      <div style="font-size:13px;margin-top:2px;"><span style="color:#1a1a1a;font-weight:bold;">edimod@proton.me</span></div>
+
+      <div style="font-size:12.5px;margin-top:8px;color:#1a1a1a;opacity:0.8;"><a href="mailto:edimod@proton.me" style="color:#0f172a;text-decoration:none;">edimod@proton.me</a><span style="color:#1a1a1a;opacity:0.4;">  |  </span><a href="https://edimod.sitey.my/" style="color:#0f172a;text-decoration:none;">edimod.sitey.my</a><span style="color:#1a1a1a;opacity:0.4;">  |  </span><a href="https://edimod.github.io/Edimod/" style="color:#0f172a;text-decoration:none;">edimod.github.io/Edimod</a></div>
+
+      <table cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr><td style="padding:0 3px;" valign="middle"><a href="https://www.facebook.com/profile.php?id=61595955694166&locale=pl_PL" style="text-decoration:none;"><img src="https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-circle-dark-gray/facebook@2x.png" width="20" height="20" alt="Facebook" style="display:block;border:0;" /></a></td><td style="padding:0 3px;" valign="middle"><a href="https://www.youtube.com/@Edimodoficiall" style="text-decoration:none;"><img src="https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-circle-dark-gray/youtube@2x.png" width="20" height="20" alt="YouTube" style="display:block;border:0;" /></a></td></tr></table>
+
+    </td>
+   </tr>
+  </table>
+</footer>
 </body>
 </html>
