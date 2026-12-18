@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Edimod",
+  "url": "https://edimod.sitey.my/",
+  "primaryImageOfPage": {
+    "@type": "ImageObject",
+    "contentUrl": "https://edimod.sitey.my/edimod-preview.png"
+  }
+}
+</script>
+<link rel="canonical" href="https://edimod.sitey.my/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Oficjalna strona projektu Edimod. Tworzymy własne systemy (EdimodOS), gry, narzędzia webowe i nietypowe projekty. Sprawdź nasze produkcje i dołącz do społeczności!">
+    <meta name="keywords" content="Edimod, EdimodOS, Edimod Games, gry, system operacyjny, projekty programistyczne">
+    <title>Edimod</title>
+    
+    <link rel="manifest" href="/Edimod/manifest.json">
+    <link rel="icon" type="image/png" href="edimod-logo.png">
+    <link rel="stylesheet" href="main.css">
+    <meta property="og:title" content="Edimod">
+    <meta property="og:description" content="Oficjalna strona projektu Edimod">
+    <meta property="og:image" content="https://edimod.sitey.my/edimod-preview.png">
+    <meta property="og:url" content="https://edimod.sitey.my/">
+    <meta property="og:type" content="website">
+    <style>
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown-content {
+    right: 0;
+    left: auto;
+}
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50px;
+    background: #000;
+    z-index: 1000;
+    display: flex;
+    align-items: center;  
+    justify-content: space-between;
+    padding: 0 150px;                
+    box-sizing: border-box;      
+}
+
+        .nad-stopka-obszar {
+            min-height: calc(100vh - 50px);
+            padding-top: 50px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+            
+        .guzik-prawy-gorny {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 9999;
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-family: sans-serif;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+
+        .guzik-prawy-gorny:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .dolne-guziki-lewe {
+            width: 100%;
+            margin-top: auto;
+            padding: 24px 25px 44px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            box-sizing: border-box;
+        }
+
+        .guzik-niebieski-dol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 10px 22px;
+            text-decoration: none;
+            border-radius: 999px;
+            font-family: sans-serif;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.25);
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .guzik-niebieski-dol:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .guzik-bialy-dol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            color: #111111;
+            border: 1.5px solid #d0d0d0;
+            padding: 10px 22px;
+            text-decoration: none;
+            border-radius: 999px;
+            font-family: sans-serif;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .guzik-bialy-dol:hover {
+            background-color: #f7f7f7;
+            border-color: #999999;
+            transform: translateY(-2px);
+        }
+
+        .draggable-oc {
+            position: fixed;
+            bottom: 50px;
+            right: 50px;
+            width: 120px;
+            height: auto;
+            z-index: 9999;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            touch-action: none;
+        }
+
+        .draggable-oc:active {
+            cursor: grabbing;
+        }
+
+        @media (max-width: 600px) {
+            .dolne-guziki-lewe {
+                padding: 20px 16px 32px 16px;
+            }
+            .draggable-oc {
+                width: 70px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" style="height: 50px; display: flex; align-items: center; gap: 10px; text-decoration: none; position: relative; z-index: 1001;">
+            <img src="edimod-logo.png" alt="Edimod" style="height: 50px; width: auto;">
+            <span style="color: white; font-family: Arial, sans-serif; font-size: 24px; font-weight: bold;">Edimod</span>
+        </a>
+        <div class="dropdown">
+            <button class="dropdown-btn">Linki<span class="arrow"></span></button>
+            <div class="dropdown-content">
+                <a href="https://discord.gg/wVfJD7RbCc" target="_blank">Dołącz do grupy Discord</a>
+                <a href="https://github.com/Edimod" target="_blank">GitHub</a>
+                <a href="https://www.youtube.com/@Edimodoficiall" target="_blank">YouTube</a>
+                <a href="https://www.tiktok.com/@edimod_oficiall" target="_blank">Tiktok</a>
+                <a href="https://m.youtube.com/shorts/jhKTD-392oc?is=bsYXGhq7hDuwu3F7" target="_blank">Nie klikaj zabraniam</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="nad-stopka-obszar">
+        <div class="welcome-container">
+            <h1 id="welcome-text">Edimod — systemy, gry i projekty twórców</h1>
+        </div>
+        
+        <section style="max-width: 600px; margin: 40px auto 40px auto; padding: 20px; background: #ffffff; border: 2px solid #e0e0e0; border-radius: 12px; text-align: center; font-family: sans-serif; color: #2c3e50; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <h2 style="margin-top: 0; font-size: 1.3rem;">Czym jest Edimod?</h2>
+            <p style="line-height: 1.6; font-size: 0.95rem; margin-bottom: 0;">
+                Informacjie o Nas,tworzy własne oprogramowanie, gry oraz eksperymentalne projekty w sieci. Rozwijamy między innymi autorski system <strong>EdimodOS</strong>, mniejszy system <strong>EdimodUI</strong> oraz proste gry i narzędzia. <a href="https://discord.gg/wVfJD7RbCc" style="color: black; text-decoration: none;">Wpadnij na naszego Discorda</a> albo sprawdź nasze repozytoria na GitHubie!
+            </p>
+        </section>  
+
+        <div class="dolne-guziki-lewe">
+            <a href="kontakt.html" target="_blank" class="guzik-niebieski-dol">Kontakt</a>
+            <a href="gry.html" class="guzik-bialy-dol">Gry</a>
+            <a href="przerobionestronyniewirustenplikjestdlazartu.html" target="_blank" class="guzik-bialy-dol">Przerobione strony :P</a>
+        </div>
+    </div>
+    
+    <img id="draggable-oc" src="oc.jpg" alt="Postać OC projektu Edimod" class="draggable-oc" draggable="false">
+    <div class="custom-cursor site-wide"></div>
+    <footer class="site-footer">
+        <span>© 2026 Edimod</span>
+        <a href="terms.html">Terms of Use</a>
+        <a href="credits.html">credits</a>
+        <a href="register.html">register</a>
+        <a href="legacy.html">Próbowałem zrobi strone z 2000 lat</a>
+        <a href="https://edimod.github.io/edimod2/" target="_blank">Produkty</a>
+    </footer>
+
+    <script>
+        (function () {
+            const oc = document.getElementById('draggable-oc');
+            if (!oc) return;
+
+            let isDragging = false;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            function startDrag(clientX, clientY) {
+                const rect = oc.getBoundingClientRect();
+                isDragging = true;
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+
+                oc.style.left = rect.left + 'px';
+                oc.style.top = rect.top + 'px';
+                oc.style.right = 'auto';
+                oc.style.bottom = 'auto';
+            }
+
+            function moveDrag(clientX, clientY) {
+                if (!isDragging) return;
+                const maxLeft = window.innerWidth - oc.offsetWidth;
+                const maxTop = window.innerHeight - oc.offsetHeight;
+
+                const nextLeft = Math.min(Math.max(0, clientX - offsetX), maxLeft);
+                const nextTop = Math.min(Math.max(0, clientY - offsetY), maxTop);
+
+                oc.style.left = nextLeft + 'px';
+                oc.style.top = nextTop + 'px';
+            }
+
+            function stopDrag() {
+                isDragging = false;
+            }
+
+            // Obsługa myszy (PC)
+            oc.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                moveDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', stopDrag);
+
+            // Obsługa dotyku (telefon / tablet)
+            oc.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                const touch = e.touches[0];
+                startDrag(touch.clientX, touch.clientY);
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                moveDrag(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            window.addEventListener('touchend', stopDrag);
+        })();
+    </script>
+
+    <script src="main.js"></script>
+    <script src="Self-XSS-Warning.js"></script>
+    <script src="telefon.js"></script>
+</body>
+</html>
