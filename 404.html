@@ -1,218 +1,2227 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Błąd systemu Windows 95</title>
+    <!-- Surowa, kanciasta, pikselowa czcionka retro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 
-  <title>404 — Edimod</title>
+    <style>
+        /* Reset - zero zaokrągleń, zero nowoczesnych wygładzeń i gradientów */
+        :root {
+            --bg-red: #680000;
+            --win-gray: #c0c0c0;
+            --win-dark: #808080;
+            --win-black: #000000;
+            --win-white: #ffffff;
+            --win-navy: #000080;
+            --win-light-gray: #dfdfdf;
+            --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+            --font-term: 'VT323', 'Lucida Console', 'Courier New', monospace;
+            --font-ui: 'MS Sans Serif', 'Tahoma', 'Courier New', sans-serif;
+        }
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
 
-    body {
-      min-height: 100vh;
-      background: #ffffff;
-      color: #111111;
-      font-family: Arial, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 25px;
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-red);
+            color: var(--win-white);
+            font-family: var(--font-ui);
+            user-select: none;
+            -webkit-font-smoothing: none;
+        }
 
-    .container {
-      width: 100%;
-      max-width: 850px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 30px;
-    }
+        /* Pulpit z płaskim, ciemnym czerwonym tłem */
+        #desktop {
+            position: fixed;
+            inset: 0;
+            bottom: 34px;
+            overflow: hidden;
+            background-color: var(--bg-red);
+        }
 
-    .content {
-      flex: 1;
-    }
+        /* Dynamiczne canvas z surowym szumem CRT */
+        #glitch-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.25;
+            image-rendering: pixelated;
+        }
 
-    .brand {
-      font-size: 15px;
-      font-weight: bold;
-      margin-bottom: 35px;
-      letter-spacing: 1px;
-    }
+        /* Warstwa poziomych pasów zakłóceń na tle */
+        .bg-glitch-bars {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            overflow: hidden;
+        }
 
-    .code {
-      font-size: clamp(90px, 17vw, 150px);
-      font-weight: 900;
-      letter-spacing: -8px;
-      line-height: 1;
-      margin-bottom: 15px;
-    }
+        .glitch-bar {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            background: #ff0000;
+            opacity: 0;
+        }
 
-    h1 {
-      font-size: 27px;
-      margin-bottom: 12px;
-    }
+        /* Wyraźne linie skanowania CRT */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0) 0px,
+                rgba(0, 0, 0, 0) 2px,
+                rgba(0, 0, 0, 0.42) 2px,
+                rgba(0, 0, 0, 0.42) 4px
+            );
+            animation: scanlineScroll 6s linear infinite;
+        }
 
-    .description {
-      color: #666666;
-      font-size: 15px;
-      line-height: 1.7;
-      max-width: 390px;
-      margin-bottom: 28px;
-    }
+        /* Błysk przy silnym skoku glitcha lub zamknięciu systemu */
+        .crt-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            background-color: #000000;
+            opacity: 0;
+        }
 
-    .buttons {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+        body.heavy-glitch .crt-flash {
+            opacity: 0.35;
+        }
 
-    .button {
-      display: inline-block;
-      padding: 13px 20px;
-      background: #111111;
-      color: white;
-      text-decoration: none;
-      border: 1px solid #111111;
-      font-size: 14px;
-      transition: 0.2s;
-      cursor: pointer;
-      font-family: inherit;
-    }
+        body.shutdown-flash .crt-flash {
+            opacity: 0.85;
+            background-color: #000080;
+            animation: shutdownFlicker 0.6s steps(3, end);
+        }
 
-    .button:hover {
-      background: #444444;
-      border-color: #444444;
-      transform: translateY(-2px);
-    }
+        /* Klasyczne okna Windows 95 */
+        .retro-window {
+            position: absolute;
+            z-index: 10;
+            background-color: var(--win-gray);
+            color: var(--win-black);
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            box-shadow: inset -1px -1px 0 var(--win-dark), inset 1px 1px 0 var(--win-light-gray), 4px 4px 0 #000000;
+            padding: 3px;
+            display: flex;
+            flex-direction: column;
+        }
 
-    .secondary {
-      background: white;
-      color: #111111;
-    }
+        .retro-window.hidden-win {
+            display: none !important;
+        }
 
-    .secondary:hover {
-      background: #eeeeee;
-      color: #111111;
-      border-color: #111111;
-    }
+        /* Pasek tytułowy okna - uchwyt do przeciągania */
+        .window-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--win-navy);
+            color: var(--win-white);
+            padding: 4px 6px;
+            font-family: var(--font-ui);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.3px;
+            cursor: move;
+            touch-action: none;
+        }
 
-    .illustration {
-      width: 220px;
-      max-width: 35%;
-      animation: float 3s ease-in-out infinite;
-    }
+        .retro-window.inactive .window-titlebar {
+            background-color: var(--win-dark);
+            color: var(--win-light-gray);
+        }
 
-    .illustration img {
-      width: 100%;
-      height: auto;
-      object-fit: contain;
-    }
+        .titlebar-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
 
-    footer {
-      position: fixed;
-      bottom: 18px;
-      left: 0;
-      width: 100%;
-      text-align: center;
-      color: #999999;
-      font-size: 12px;
-    }
+        .titlebar-controls {
+            display: flex;
+            gap: 2px;
+            flex-shrink: 0;
+        }
 
-    @keyframes float {
-      0%, 100% {
-        transform: translateY(0);
-      }
+        .win-ctrl-btn {
+            width: 18px;
+            height: 16px;
+            background-color: var(--win-gray);
+            color: var(--win-black);
+            font-family: var(--font-ui);
+            font-size: 10px;
+            font-weight: bold;
+            line-height: 12px;
+            text-align: center;
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-      50% {
-        transform: translateY(-10px);
-      }
-    }
+        .win-ctrl-btn:active {
+            border-top: 2px solid var(--win-black);
+            border-left: 2px solid var(--win-black);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+        }
 
-    @media (max-width: 600px) {
-      .container {
-        flex-direction: column-reverse;
-        text-align: center;
-        gap: 10px;
-      }
+        /* Rozmiar i wnętrze okna 404 */
+        #win-404 {
+            width: min(92vw, 560px);
+            left: 50%;
+            top: 46%;
+            transform: translate(-50%, -50%);
+        }
 
-      .illustration {
-        width: 145px;
-        max-width: 60%;
-      }
+        .window-body {
+            padding: 14px;
+        }
 
-      .description {
-        margin-left: auto;
-        margin-right: auto;
-      }
+        /* Czarny ekran terminala CRT z napisem 404 */
+        .crt-screen {
+            background-color: #140000;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            padding: 20px 10px;
+            text-align: center;
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
 
-      .buttons {
-        justify-content: center;
-      }
+        .error-code {
+            position: relative;
+            display: inline-block;
+            font-family: var(--font-pixel);
+            font-size: clamp(3rem, 11vw, 5.4rem);
+            line-height: 1;
+            color: #ff2a2a;
+            letter-spacing: 5px;
+            text-shadow: 4px 4px 0 #000000, -3px 0 0 #00ffff;
+            animation: pixelJitter 3.2s infinite steps(2, end);
+        }
 
-      .code {
-        letter-spacing: -5px;
-      }
+        .error-code::before,
+        .error-code::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #140000;
+        }
 
-      h1 {
-        font-size: 23px;
-      }
-    }
+        .error-code::before {
+            left: 3px;
+            color: #ffffff;
+            text-shadow: -3px 0 #00ffff;
+            clip-path: inset(15% 0 65% 0);
+            animation: glitchSlice1 2s infinite steps(2, end);
+        }
 
-    @media (prefers-reduced-motion: reduce) {
-      .illustration {
-        animation: none;
-      }
+        .error-code::after {
+            left: -3px;
+            color: #ff0000;
+            text-shadow: 3px 0 #000000;
+            clip-path: inset(60% 0 15% 0);
+            animation: glitchSlice2 2.4s infinite steps(2, end);
+        }
 
-      .button {
-        transition: none;
-      }
-    }
-  </style>
+        .crt-subline {
+            font-family: var(--font-term);
+            font-size: 1.25rem;
+            color: #ff6666;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        /* Komunikat systemowy */
+        .message-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .error-icon {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            background-color: #cc0000;
+            color: var(--win-white);
+            border-top: 2px solid #ff6666;
+            border-left: 2px solid #ff6666;
+            border-right: 2px solid #330000;
+            border-bottom: 2px solid #330000;
+            font-family: var(--font-pixel);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message-text {
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--win-black);
+        }
+
+        .message-text strong {
+            display: block;
+            font-family: var(--font-term);
+            font-size: 1.35rem;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            color: #800000;
+        }
+
+        /* Klasyczne przyciski 3D */
+        .button-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .retro-btn {
+            display: inline-block;
+            padding: 7px 18px;
+            background-color: var(--win-gray);
+            color: var(--win-black);
+            font-family: var(--font-ui);
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            box-shadow: inset -1px -1px 0 var(--win-dark), inset 1px 1px 0 var(--win-light-gray);
+            cursor: pointer;
+        }
+
+        .retro-btn:hover {
+            outline: 1px dotted #000000;
+            outline-offset: -4px;
+        }
+
+        .retro-btn:active,
+        .retro-btn.active {
+            border-top: 2px solid var(--win-black);
+            border-left: 2px solid var(--win-black);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            box-shadow: inset 1px 1px 0 var(--win-dark);
+            background-color: #dfdfdf;
+        }
+
+        /* Okno programu Paint */
+        #win-paint {
+            width: min(94vw, 660px);
+            left: 50%;
+            top: 46%;
+            transform: translate(-50%, -50%);
+        }
+
+        .paint-menubar {
+            display: flex;
+            gap: 12px;
+            padding: 3px 6px;
+            font-size: 12px;
+            border-bottom: 1px solid var(--win-dark);
+            margin-bottom: 2px;
+        }
+
+        .paint-menubar span {
+            padding: 1px 4px;
+        }
+
+        .paint-workspace {
+            display: flex;
+            gap: 6px;
+            padding: 4px;
+            background-color: var(--win-gray);
+        }
+
+        /* Lewy pasek narzędzi Paint */
+        .paint-toolbar {
+            width: 82px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tool-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .paint-tool-btn {
+            padding: 6px 4px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            background-color: var(--win-gray);
+            color: var(--win-black);
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            cursor: pointer;
+        }
+
+        .paint-tool-btn.active {
+            border-top: 2px solid var(--win-black);
+            border-left: 2px solid var(--win-black);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            background-color: var(--win-light-gray);
+        }
+
+        .size-box {
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            padding: 5px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background-color: var(--win-gray);
+        }
+
+        .size-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background: transparent;
+        }
+
+        .size-btn.active {
+            background-color: var(--win-navy);
+            color: var(--win-white);
+        }
+
+        .size-dot {
+            display: inline-block;
+            background-color: currentColor;
+        }
+
+        /* Obszar rysowania (Canvas) */
+        .paint-canvas-wrap {
+            flex: 1;
+            min-width: 0;
+            background-color: #808080;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #paint-canvas {
+            background-color: #ffffff;
+            cursor: crosshair;
+            display: block;
+            touch-action: none;
+            width: 100%;
+            height: 300px;
+            border-right: 1px solid #000000;
+            border-bottom: 1px solid #000000;
+        }
+
+        /* Dolna paleta 16 kolorów Windows 95 */
+        .paint-palette-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 4px 4px 4px;
+            border-top: 1px solid var(--win-white);
+        }
+
+        .active-color-preview {
+            width: 32px;
+            height: 32px;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            background-color: #000000;
+            flex-shrink: 0;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 22px);
+            grid-template-rows: repeat(2, 16px);
+            gap: 2px;
+        }
+
+        .swatch {
+            width: 22px;
+            height: 16px;
+            border-top: 1px solid var(--win-dark);
+            border-left: 1px solid var(--win-dark);
+            border-right: 1px solid var(--win-white);
+            border-bottom: 1px solid var(--win-white);
+            cursor: pointer;
+        }
+
+        .swatch.active {
+            outline: 2px solid #000000;
+            outline-offset: -1px;
+        }
+
+        /* Okno programu Notatnik (Notepad) */
+        #win-notepad {
+            width: min(92vw, 500px);
+            left: 52%;
+            top: 48%;
+            transform: translate(-50%, -50%);
+        }
+
+        .notepad-menubar {
+            position: relative;
+            display: flex;
+            gap: 2px;
+            padding: 2px 4px;
+            font-size: 12px;
+            border-bottom: 1px solid var(--win-dark);
+            background-color: var(--win-gray);
+        }
+
+        .notepad-menu-wrap {
+            position: relative;
+        }
+
+        .notepad-menu-trigger {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 2px 6px;
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: var(--win-black);
+            cursor: pointer;
+        }
+
+        .notepad-menu-trigger:hover,
+        .notepad-menu-trigger.open {
+            background-color: var(--win-navy);
+            color: var(--win-white);
+        }
+
+        .notepad-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 150px;
+            background-color: var(--win-gray);
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            box-shadow: 2px 2px 0 #000000;
+            display: none;
+            flex-direction: column;
+            z-index: 200;
+            padding: 2px;
+        }
+
+        .notepad-dropdown.open {
+            display: flex;
+        }
+
+        .notepad-dropdown button {
+            background: transparent;
+            border: none;
+            text-align: left;
+            padding: 5px 10px;
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: var(--win-black);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .notepad-dropdown button:hover {
+            background-color: var(--win-navy);
+            color: var(--win-white);
+        }
+
+        .notepad-dropdown .dropdown-sep {
+            height: 2px;
+            border-top: 1px solid var(--win-dark);
+            border-bottom: 1px solid var(--win-white);
+            margin: 2px 4px;
+        }
+
+        .notepad-editor-wrap {
+            padding: 4px;
+            background-color: var(--win-gray);
+        }
+
+        #notepad-textarea {
+            width: 100%;
+            height: 280px;
+            resize: vertical;
+            background-color: #ffffff;
+            color: #000000;
+            font-family: 'Courier New', 'Lucida Console', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            padding: 8px;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            outline: none;
+            user-select: text;
+        }
+
+        /* Pasek zadań Windows 95 na dole */
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 34px;
+            z-index: 1000;
+            background-color: var(--win-gray);
+            border-top: 2px solid var(--win-white);
+            display: flex;
+            align-items: center;
+            padding: 2px 4px;
+            gap: 4px;
+        }
+
+        /* Przycisk Start */
+        .start-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 26px;
+            padding: 0 10px;
+            background-color: var(--win-gray);
+            color: var(--win-black);
+            font-family: var(--font-ui);
+            font-size: 13px;
+            font-weight: bold;
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            box-shadow: inset -1px -1px 0 var(--win-dark);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .start-btn.open {
+            border-top: 2px solid var(--win-black);
+            border-left: 2px solid var(--win-black);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            background-color: var(--win-light-gray);
+        }
+
+        /* Prosta kwadratowa ikona flagi Windows 95 */
+        .win95-flag {
+            display: grid;
+            grid-template-columns: 6px 6px;
+            grid-template-rows: 6px 6px;
+            gap: 1px;
+            flex-shrink: 0;
+        }
+        .flag-r { background-color: #ff0000; }
+        .flag-g { background-color: #00aa00; }
+        .flag-b { background-color: #0000ff; }
+        .flag-y { background-color: #ffcc00; }
+
+        .taskbar-divider {
+            width: 2px;
+            height: 22px;
+            border-left: 1px solid var(--win-dark);
+            border-right: 1px solid var(--win-white);
+            margin: 0 2px;
+        }
+
+        /* Przyciski otwartych okien na pasku zadań */
+        .taskbar-apps {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .task-app-btn {
+            height: 26px;
+            min-width: 90px;
+            max-width: 170px;
+            padding: 0 8px;
+            background-color: var(--win-gray);
+            color: var(--win-black);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            font-weight: bold;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            cursor: pointer;
+        }
+
+        .task-app-btn.active {
+            border-top: 2px solid var(--win-black);
+            border-left: 2px solid var(--win-black);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            background-color: var(--win-light-gray);
+        }
+
+        .task-app-btn.hidden-task {
+            display: none;
+        }
+
+        /* Zasobnik systemowy z zegarem */
+        .systray {
+            height: 26px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: 1px solid var(--win-dark);
+            border-left: 1px solid var(--win-dark);
+            border-right: 1px solid var(--win-white);
+            border-bottom: 1px solid var(--win-white);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: var(--win-black);
+            flex-shrink: 0;
+        }
+
+        /* Klasyczne pionowe Menu Start */
+        .start-menu {
+            position: fixed;
+            bottom: 34px;
+            left: 2px;
+            z-index: 1001;
+            width: 210px;
+            background-color: var(--win-gray);
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            box-shadow: 3px 3px 0 #000000;
+            display: none;
+        }
+
+        .start-menu.open {
+            display: flex;
+        }
+
+        .start-side-strip {
+            width: 28px;
+            background-color: #000080;
+            color: #c0c0c0;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 4px;
+            font-family: var(--font-ui);
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            flex-shrink: 0;
+        }
+
+        .start-side-strip span {
+            color: #ffffff;
+            margin-top: 4px;
+        }
+
+        .start-items {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2px;
+        }
+
+        .start-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: var(--win-black);
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-family: var(--font-ui);
+        }
+
+        .start-item:hover {
+            background-color: var(--win-navy);
+            color: var(--win-white);
+        }
+
+        .menu-icon-box {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            border: 1px solid #000000;
+            flex-shrink: 0;
+        }
+
+        .start-separator {
+            height: 2px;
+            border-top: 1px solid var(--win-dark);
+            border-bottom: 1px solid var(--win-white);
+            margin: 3px 4px;
+        }
+
+        /* Ikony na pulpicie (Kosz, Eksplorator) */
+        .desktop-icons {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .desktop-icon {
+            width: 82px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 4px;
+            background: transparent;
+            border: 1px dotted transparent;
+            color: #ffffff;
+            font-family: var(--font-ui);
+            font-size: 12px;
+            text-align: center;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 #000000;
+        }
+
+        .desktop-icon.selected,
+        .desktop-icon:focus {
+            background-color: rgba(0, 0, 128, 0.72);
+            border: 1px dotted #ffff00;
+            outline: none;
+        }
+
+        .icon-glyph {
+            width: 34px;
+            height: 34px;
+            background-color: var(--win-gray);
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            box-shadow: 2px 2px 0 #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--win-black);
+            font-family: var(--font-pixel);
+            font-size: 10px;
+        }
+
+        .icon-glyph.bin-glyph {
+            background-color: #d8d8d8;
+            color: #000080;
+        }
+
+        .icon-glyph.exp-glyph {
+            background-color: #ffcc00;
+            color: #000000;
+        }
+
+        /* Okno Kosza */
+        #win-bin {
+            width: min(92vw, 480px);
+            left: 44%;
+            top: 40%;
+            transform: translate(-50%, -50%);
+        }
+
+        .bin-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--win-dark);
+            background-color: var(--win-gray);
+        }
+
+        .bin-list-wrap {
+            background-color: #ffffff;
+            color: #000000;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            min-height: 180px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .bin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .bin-table th {
+            text-align: left;
+            background-color: var(--win-gray);
+            border-top: 1px solid var(--win-white);
+            border-left: 1px solid var(--win-white);
+            border-right: 1px solid var(--win-dark);
+            border-bottom: 1px solid var(--win-dark);
+            padding: 3px 6px;
+            font-weight: bold;
+        }
+
+        .bin-table td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #ececec;
+            cursor: pointer;
+        }
+
+        .bin-table tr.selected td {
+            background-color: var(--win-navy);
+            color: var(--win-white);
+        }
+
+        .bin-empty-msg {
+            padding: 28px 12px;
+            text-align: center;
+            color: #606060;
+            font-size: 12px;
+        }
+
+        /* Okno Eksploratora */
+        #win-explorer {
+            width: min(94vw, 620px);
+            left: 54%;
+            top: 42%;
+            transform: translate(-50%, -50%);
+        }
+
+        .explorer-addressbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px;
+            font-size: 12px;
+            border-bottom: 1px solid var(--win-dark);
+        }
+
+        .explorer-address-input {
+            flex: 1;
+            background-color: #ffffff;
+            color: #000000;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            padding: 2px 6px;
+            font-family: var(--font-ui);
+            font-size: 12px;
+        }
+
+        .explorer-panes {
+            display: flex;
+            gap: 6px;
+            padding: 4px;
+            height: 250px;
+        }
+
+        .explorer-tree {
+            width: 175px;
+            flex-shrink: 0;
+            background-color: #ffffff;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            padding: 6px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+
+        .tree-node {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px dotted transparent;
+            padding: 3px 4px;
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: #000000;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tree-node.lvl-1 { padding-left: 16px; }
+        .tree-node.lvl-2 { padding-left: 30px; }
+
+        .tree-node.active {
+            background-color: var(--win-navy);
+            color: #ffffff;
+            border-color: #ffff00;
+        }
+
+        .explorer-files {
+            flex: 1;
+            min-width: 0;
+            background-color: #ffffff;
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-white);
+            border-bottom: 2px solid var(--win-white);
+            padding: 8px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            align-content: start;
+            gap: 8px;
+        }
+
+        .exp-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 4px;
+            background: transparent;
+            border: 1px dotted transparent;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-size: 11px;
+            color: #000000;
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .exp-item.selected {
+            background-color: var(--win-navy);
+            color: #ffffff;
+            border-color: #ffff00;
+        }
+
+        .exp-item-badge {
+            width: 28px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-term);
+            font-size: 12px;
+            font-weight: bold;
+            border-top: 2px solid var(--win-white);
+            border-left: 2px solid var(--win-white);
+            border-right: 2px solid var(--win-black);
+            border-bottom: 2px solid var(--win-black);
+            background-color: var(--win-gray);
+            color: #000000;
+        }
+
+        .exp-item-badge.folder {
+            background-color: #ffcc00;
+        }
+
+        .exp-item-badge.sys {
+            background-color: #cc0000;
+            color: #ffffff;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 3px 6px;
+            margin-top: 2px;
+            font-size: 11px;
+            color: #000000;
+            border-top: 1px solid var(--win-dark);
+            border-left: 1px solid var(--win-dark);
+            border-right: 1px solid var(--win-white);
+            border-bottom: 1px solid var(--win-white);
+            background-color: var(--win-gray);
+        }
+
+        /* Małe okno dialogowe ostrzeżenia (np. próba usunięcia System32) */
+        #win-warning {
+            width: min(90vw, 390px);
+            left: 50%;
+            top: 48%;
+            transform: translate(-50%, -50%);
+        }
+
+        .warning-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Animacje glitcha */
+        @keyframes scanlineScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 64px; }
+        }
+
+        @keyframes pixelJitter {
+            0%, 88%, 100% { transform: translate(0, 0); }
+            90% { transform: translate(-4px, 2px); }
+            92% { transform: translate(4px, -2px); }
+            94% { transform: translate(-2px, 0); }
+            96% { transform: translate(3px, 1px); }
+        }
+
+        @keyframes glitchSlice1 {
+            0% { clip-path: inset(10% 0 70% 0); transform: translate(-4px, 0); }
+            33% { clip-path: inset(45% 0 30% 0); transform: translate(4px, 0); }
+            66% { clip-path: inset(75% 0 5% 0); transform: translate(-2px, 0); }
+            100% { clip-path: inset(25% 0 55% 0); transform: translate(3px, 0); }
+        }
+
+        @keyframes glitchSlice2 {
+            0% { clip-path: inset(60% 0 15% 0); transform: translate(4px, 0); }
+            33% { clip-path: inset(15% 0 60% 0); transform: translate(-4px, 0); }
+            66% { clip-path: inset(40% 0 35% 0); transform: translate(2px, 0); }
+            100% { clip-path: inset(80% 0 2% 0); transform: translate(-3px, 0); }
+        }
+
+        @keyframes shutdownFlicker {
+            0% { background-color: #000080; opacity: 0.9; }
+            50% { background-color: #ff0000; opacity: 0.7; }
+            100% { background-color: #000000; opacity: 0; }
+        }
+
+        @media (max-width: 560px) {
+            .paint-workspace {
+                flex-direction: column;
+            }
+            .paint-toolbar {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+            .tool-group {
+                flex-direction: row;
+            }
+            .size-box {
+                flex-direction: row;
+            }
+            #paint-canvas {
+                height: 220px;
+            }
+            .palette-grid {
+                grid-template-columns: repeat(8, 1fr);
+                width: 100%;
+            }
+            .swatch {
+                width: 100%;
+            }
+            .explorer-panes {
+                flex-direction: column;
+                height: auto;
+            }
+            .explorer-tree {
+                width: 100%;
+                height: 92px;
+            }
+            .explorer-files {
+                min-height: 150px;
+            }
+        }
+    </style>
 </head>
-
 <body>
 
-  <main class="container">
+    <!-- Warstwy efektów CRT i zakłóceń -->
+    <canvas id="glitch-canvas"></canvas>
+    <div class="bg-glitch-bars" id="glitch-bars"></div>
+    <div class="crt-flash"></div>
+    <div class="scanlines"></div>
 
-    <section class="content">
+    <!-- Pulpit z przesuwanymi oknami -->
+    <div id="desktop">
 
-      <div class="brand">EDIMOD</div>
+        <!-- Ikony pulpitu: Kosz i Eksplorator -->
+        <div class="desktop-icons" aria-label="Ikony pulpitu">
+            <button type="button" class="desktop-icon" id="desktop-icon-bin" title="Otwórz Kosz">
+                <span class="icon-glyph bin-glyph" aria-hidden="true">KOSZ</span>
+                <span>Kosz</span>
+            </button>
+            <button type="button" class="desktop-icon" id="desktop-icon-explorer" title="Otwórz Eksplorator">
+                <span class="icon-glyph exp-glyph" aria-hidden="true">C:\</span>
+                <span>Eksplorator</span>
+            </button>
+        </div>
 
-      <div class="code">404</div>
+        <!-- 1. Przesuwane okno błędu 404 -->
+        <section class="retro-window" id="win-404" data-win="404">
+            <div class="window-titlebar" data-drag-target="win-404">
+                <div class="titlebar-left">
+                    <span>[!]</span>
+                    <span>Błąd 404 - Nie znaleziono strony</span>
+                </div>
+                <div class="titlebar-controls">
+                    <button type="button" class="win-ctrl-btn" data-minimize="win-404" title="Minimalizuj">_</button>
+                    <button type="button" class="win-ctrl-btn" data-close="win-404" title="Zamknij">X</button>
+                </div>
+            </div>
 
-      <h1>Ups! Nie znaleziono strony.</h1>
+            <div class="window-body">
+                <div class="crt-screen">
+                    <h1 class="error-code" data-text="404">404</h1>
+                    <div class="crt-subline">*** SYGNAŁ PRZERWANY // 0x0404 ***</div>
+                </div>
 
-      <p class="description">
-        Wygląda na to, że strona, której szukasz, nie istnieje,
-        została przeniesiona lub adres URL jest nieprawidłowy.
-        Sprawdź link i spróbuj ponownie.
-      </p>
+                <div class="message-row">
+                    <div class="error-icon">X</div>
+                    <div class="message-text">
+                        <strong>Błąd krytyczny: 404</strong>
+                        Nie można odnaleźć żądanej strony w systemie. Sprawdź adres lub użyj przycisku powrotu.
+                    </div>
+                </div>
 
-      <div class="buttons">
-        <a href="/" class="button">← Strona główna</a>
+                <div class="button-row">
+                    <a href="/" class="retro-btn">Powrót na stronę główną</a>
+                </div>
+            </div>
+        </section>
 
-        <button class="button secondary" onclick="location.reload()">
-          Odśwież stronę
-        </button>
-      </div>
+        <!-- 2. Przesuwane okno programu Paint (Windows 95) -->
+        <section class="retro-window hidden-win" id="win-paint" data-win="paint">
+            <div class="window-titlebar" data-drag-target="win-paint">
+                <div class="titlebar-left">
+                    <span>[P]</span>
+                    <span>Bez tytułu - Paint</span>
+                </div>
+                <div class="titlebar-controls">
+                    <button type="button" class="win-ctrl-btn" data-minimize="win-paint" title="Minimalizuj">_</button>
+                    <button type="button" class="win-ctrl-btn" data-close="win-paint" title="Zamknij">X</button>
+                </div>
+            </div>
 
-    </section>
+            <div class="paint-menubar">
+                <span>Plik</span>
+                <span>Edycja</span>
+                <span>Widok</span>
+                <span>Obraz</span>
+                <span>Kolory</span>
+            </div>
 
-    <div class="illustration">
-      <img src="404.jpg"
-           alt="Maskotka Edimod">
+            <div class="paint-workspace">
+                <!-- Pasek narzędzi -->
+                <div class="paint-toolbar">
+                    <div class="tool-group">
+                        <button type="button" class="paint-tool-btn active" id="tool-brush">Pędzel</button>
+                        <button type="button" class="paint-tool-btn" id="tool-eraser">Gumka</button>
+                    </div>
+
+                    <div class="size-box" aria-label="Rozmiar pędzla">
+                        <button type="button" class="size-btn" data-size="2">
+                            <span class="size-dot" style="width:4px;height:4px;"></span> mały
+                        </button>
+                        <button type="button" class="size-btn active" data-size="6">
+                            <span class="size-dot" style="width:8px;height:8px;"></span> średni
+                        </button>
+                        <button type="button" class="size-btn" data-size="14">
+                            <span class="size-dot" style="width:12px;height:12px;"></span> duży
+                        </button>
+                    </div>
+
+                    <button type="button" class="paint-tool-btn" id="btn-clear">Wyczyść</button>
+                </div>
+
+                <!-- Płótno rysowania -->
+                <div class="paint-canvas-wrap">
+                    <canvas id="paint-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Paleta 16 kolorów Windows 95 -->
+            <div class="paint-palette-bar">
+                <div class="active-color-preview" id="active-color-preview" title="Aktualny kolor"></div>
+                <div class="palette-grid" id="palette-grid"></div>
+            </div>
+        </section>
+
+        <!-- 3. Przesuwane okno programu Notatnik (Windows 95) -->
+        <section class="retro-window hidden-win" id="win-notepad" data-win="notepad">
+            <div class="window-titlebar" data-drag-target="win-notepad">
+                <div class="titlebar-left">
+                    <span>[N]</span>
+                    <span>Bez tytułu - Notatnik</span>
+                </div>
+                <div class="titlebar-controls">
+                    <button type="button" class="win-ctrl-btn" data-minimize="win-notepad" title="Minimalizuj">_</button>
+                    <button type="button" class="win-ctrl-btn" data-close="win-notepad" title="Zamknij">X</button>
+                </div>
+            </div>
+
+            <div class="notepad-menubar" id="notepad-menubar">
+                <div class="notepad-menu-wrap">
+                    <button type="button" class="notepad-menu-trigger" data-np-menu="file">Plik</button>
+                    <div class="notepad-dropdown" id="np-menu-file">
+                        <button type="button" id="np-action-new">Nowy / Wyczyść</button>
+                        <button type="button" id="np-action-save">Zapisz jako .txt</button>
+                        <div class="dropdown-sep"></div>
+                        <button type="button" id="np-action-close">Zamknij</button>
+                    </div>
+                </div>
+
+                <div class="notepad-menu-wrap">
+                    <button type="button" class="notepad-menu-trigger" data-np-menu="edit">Edycja</button>
+                    <div class="notepad-dropdown" id="np-menu-edit">
+                        <button type="button" id="np-action-select-all">Zaznacz wszystko</button>
+                        <button type="button" id="np-action-restore">Przywróć tekst domyślny</button>
+                    </div>
+                </div>
+
+                <div class="notepad-menu-wrap">
+                    <button type="button" class="notepad-menu-trigger" data-np-menu="help">Pomoc</button>
+                    <div class="notepad-dropdown" id="np-menu-help">
+                        <button type="button" id="np-action-about">O programie Notatnik</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="notepad-editor-wrap">
+                <textarea id="notepad-textarea" spellcheck="false" aria-label="Pole tekstowe Notatnika"></textarea>
+            </div>
+        </section>
+
+        <!-- 4. Przesuwane okno Kosza -->
+        <section class="retro-window hidden-win" id="win-bin" data-win="bin">
+            <div class="window-titlebar" data-drag-target="win-bin">
+                <div class="titlebar-left">
+                    <span>[K]</span>
+                    <span>Kosz</span>
+                </div>
+                <div class="titlebar-controls">
+                    <button type="button" class="win-ctrl-btn" data-minimize="win-bin" title="Minimalizuj">_</button>
+                    <button type="button" class="win-ctrl-btn" data-close="win-bin" title="Zamknij">X</button>
+                </div>
+            </div>
+
+            <div class="bin-toolbar">
+                <button type="button" class="retro-btn" id="bin-btn-restore">Przywróć</button>
+                <button type="button" class="retro-btn" id="bin-btn-empty">Opróżnij Kosz</button>
+            </div>
+
+            <div class="bin-list-wrap" id="bin-list-wrap"></div>
+            <div class="status-bar">
+                <span id="bin-status">Liczba obiektów: 3</span>
+                <span id="bin-action-msg">Gotowy</span>
+            </div>
+        </section>
+
+        <!-- 5. Przesuwane okno Eksploratora (Windows 95) -->
+        <section class="retro-window hidden-win" id="win-explorer" data-win="explorer">
+            <div class="window-titlebar" data-drag-target="win-explorer">
+                <div class="titlebar-left">
+                    <span>[E]</span>
+                    <span>Eksplorator - System32</span>
+                </div>
+                <div class="titlebar-controls">
+                    <button type="button" class="win-ctrl-btn" data-minimize="win-explorer" title="Minimalizuj">_</button>
+                    <button type="button" class="win-ctrl-btn" data-close="win-explorer" title="Zamknij">X</button>
+                </div>
+            </div>
+
+            <div class="explorer-addressbar">
+                <span>Adres:</span>
+                <div class="explorer-address-input" id="explorer-path-display">C:\</div>
+                <button type="button" class="retro-btn" id="exp-btn-delete" style="padding:3px 10px;">Usuń</button>
+            </div>
+
+            <div class="explorer-panes">
+                <div class="explorer-tree" aria-label="Drzewo folderów">
+                    <button type="button" class="tree-node active" data-folder="C:\">[D] C:\</button>
+                    <button type="button" class="tree-node lvl-1" data-folder="C:\WINDOWS">[F] WINDOWS</button>
+                    <button type="button" class="tree-node lvl-2" data-folder="C:\WINDOWS\System32">[F] System32</button>
+                </div>
+                <div class="explorer-files" id="explorer-files" aria-label="Zawartość folderu"></div>
+            </div>
+
+            <div class="status-bar">
+                <span id="explorer-status">1 obiekt</span>
+                <span>Kliknij dwukrotnie folder</span>
+            </div>
+        </section>
+
+        <!-- 6. Okno dialogowe ostrzeżenia (np. ochrona System32) -->
+        <section class="retro-window hidden-win" id="win-warning" data-win="warning">
+            <div class="window-titlebar" data-drag-target="win-warning">
+                <div class="titlebar-left">
+                    <span>[!]</span>
+                    <span id="warning-title">Ostrzeżenie systemowe</span>
+                </div>
+                <div class="titlebar-controls">
+                    <button type="button" class="win-ctrl-btn" data-close="win-warning" title="Zamknij">X</button>
+                </div>
+            </div>
+
+            <div class="warning-body">
+                <div class="message-row" style="margin-bottom:0;">
+                    <div class="error-icon">!</div>
+                    <div class="message-text" id="warning-message">
+                        Nie można usunąć plików systemowych.
+                    </div>
+                </div>
+                <div class="button-row">
+                    <button type="button" class="retro-btn" id="warning-btn-ok">OK</button>
+                </div>
+            </div>
+        </section>
+
     </div>
 
-  </main>
+    <!-- Klasyczne pionowe Menu Start -->
+    <nav class="start-menu" id="start-menu" aria-label="Menu Start">
+        <div class="start-side-strip">Windows<span>95</span></div>
+        <div class="start-items">
+            <button type="button" class="start-item" id="menu-open-paint">
+                <span class="menu-icon-box" style="background-color:#ff0000;"></span>
+                <span>Paint</span>
+            </button>
+            <button type="button" class="start-item" id="menu-open-notepad">
+                <span class="menu-icon-box" style="background-color:#ffffff;"></span>
+                <span>Notatnik</span>
+            </button>
+            <button type="button" class="start-item" id="menu-open-explorer">
+                <span class="menu-icon-box" style="background-color:#ffcc00;"></span>
+                <span>Eksplorator</span>
+            </button>
+            <button type="button" class="start-item" id="menu-open-404">
+                <span class="menu-icon-box" style="background-color:#000080;"></span>
+                <span>Błąd 404</span>
+            </button>
+            <div class="start-separator"></div>
+            <button type="button" class="start-item" id="menu-shutdown">
+                <span class="menu-icon-box" style="background-color:#808080;"></span>
+                <span>Zamknij...</span>
+            </button>
+        </div>
+    </nav>
 
-  <footer>
-    © Edimod — Wszystkie prawa zastrzeżone
-  </footer>
+    <!-- Pasek zadań Windows 95 -->
+    <footer class="taskbar">
+        <button type="button" class="start-btn" id="start-btn">
+            <span class="win95-flag" aria-hidden="true">
+                <span class="flag-r"></span><span class="flag-g"></span>
+                <span class="flag-b"></span><span class="flag-y"></span>
+            </span>
+            <span>Start</span>
+        </button>
 
+        <div class="taskbar-divider"></div>
+
+        <div class="taskbar-apps">
+            <button type="button" class="task-app-btn active" id="task-404">Błąd 404</button>
+            <button type="button" class="task-app-btn hidden-task" id="task-paint">Paint</button>
+            <button type="button" class="task-app-btn hidden-task" id="task-notepad">Notatnik</button>
+            <button type="button" class="task-app-btn hidden-task" id="task-bin">Kosz</button>
+            <button type="button" class="task-app-btn hidden-task" id="task-explorer">Eksplorator</button>
+        </div>
+
+        <div class="systray" id="clock">00:00</div>
+    </footer>
+
+    <script>
+        /* =========================================================
+           TUTAJ WPISZ SWÓJ TEKST STARTOWY DO NOTATNIKA:
+           ========================================================= */
+        const DOMYSLNY_TEKST_NOTATNIKA = `*** RAPORT SYSTEMOWY - BŁĄD 404 ***
+
+Wygląda na to, że ta strona przestała istnieć lub została przeniesiona.
+
+Możesz tutaj śmiało pisać, edytować tekst
+i zapisać swoje notatki jako plik .txt (Plik -> Zapisz jako .txt).
+
+Miłego dnia w Windows 95!`;
+
+        (function () {
+            /* =========================================================
+               1. TŁO CRT: SZUM, PASY ZAKŁÓCEŃ I LOSOWE SKOKI GLITCHA
+               ========================================================= */
+            const glitchCanvas = document.getElementById('glitch-canvas');
+            const gCtx = glitchCanvas.getContext('2d');
+
+            function resizeGlitchCanvas() {
+                glitchCanvas.width = Math.max(160, Math.floor(window.innerWidth / 2));
+                glitchCanvas.height = Math.max(120, Math.floor(window.innerHeight / 2));
+            }
+            window.addEventListener('resize', resizeGlitchCanvas);
+            resizeGlitchCanvas();
+
+            function drawStaticNoise() {
+                const w = glitchCanvas.width;
+                const h = glitchCanvas.height;
+                const imgData = gCtx.createImageData(w, h);
+                const buffer = new Uint32Array(imgData.data.buffer);
+                for (let i = 0; i < buffer.length; i++) {
+                    const r = Math.random();
+                    if (r < 0.12) {
+                        buffer[i] = r < 0.04 ? 0xffffffff : 0xff0000cc;
+                    }
+                }
+                gCtx.putImageData(imgData, 0, 0);
+            }
+            setInterval(drawStaticNoise, 75);
+
+            const barsContainer = document.getElementById('glitch-bars');
+            const bars = [];
+            for (let i = 0; i < 8; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'glitch-bar';
+                barsContainer.appendChild(bar);
+                bars.push(bar);
+            }
+
+            function triggerBars() {
+                bars.forEach(bar => {
+                    if (Math.random() < 0.35) {
+                        bar.style.top = Math.floor(Math.random() * 100) + '%';
+                        bar.style.height = Math.floor(Math.random() * 14 + 2) + 'px';
+                        bar.style.background = Math.random() < 0.25 ? '#000000' : '#ff2222';
+                        bar.style.opacity = (Math.random() * 0.4 + 0.15).toFixed(2);
+                    } else {
+                        bar.style.opacity = '0';
+                    }
+                });
+            }
+            setInterval(triggerBars, 160);
+
+            function scheduleHeavyGlitch() {
+                const delay = Math.random() * 3400 + 1800;
+                setTimeout(() => {
+                    document.body.classList.add('heavy-glitch');
+                    triggerBars();
+                    setTimeout(() => {
+                        document.body.classList.remove('heavy-glitch');
+                    }, 120 + Math.random() * 120);
+                    scheduleHeavyGlitch();
+                }, delay);
+            }
+            scheduleHeavyGlitch();
+
+            /* =========================================================
+               2. ZARZĄDZANIE OKNAMI (Z-INDEX, PRZECIĄGANIE, PASEK ZADAŃ)
+               ========================================================= */
+            const win404 = document.getElementById('win-404');
+            const winPaint = document.getElementById('win-paint');
+            const winNotepad = document.getElementById('win-notepad');
+            const winBin = document.getElementById('win-bin');
+            const winExplorer = document.getElementById('win-explorer');
+            const winWarning = document.getElementById('win-warning');
+            const task404 = document.getElementById('task-404');
+            const taskPaint = document.getElementById('task-paint');
+            const taskNotepad = document.getElementById('task-notepad');
+            const taskBin = document.getElementById('task-bin');
+            const taskExplorer = document.getElementById('task-explorer');
+            let topZ = 20;
+
+            function focusWindow(winEl) {
+                topZ += 1;
+                winEl.style.zIndex = topZ;
+                winEl.classList.remove('inactive');
+                [win404, winPaint, winNotepad, winBin, winExplorer, winWarning].forEach(w => {
+                    if (w !== winEl) w.classList.add('inactive');
+                });
+
+                task404.classList.toggle('active', winEl === win404 && !win404.classList.contains('hidden-win'));
+                taskPaint.classList.toggle('active', winEl === winPaint && !winPaint.classList.contains('hidden-win'));
+                taskNotepad.classList.toggle('active', winEl === winNotepad && !winNotepad.classList.contains('hidden-win'));
+                taskBin.classList.toggle('active', winEl === winBin && !winBin.classList.contains('hidden-win'));
+                taskExplorer.classList.toggle('active', winEl === winExplorer && !winExplorer.classList.contains('hidden-win'));
+            }
+
+            function openWindow(winEl, taskBtn) {
+                winEl.classList.remove('hidden-win');
+                if (taskBtn) taskBtn.classList.remove('hidden-task');
+                focusWindow(winEl);
+                if (winEl === winPaint) {
+                    initPaintCanvasSize();
+                }
+            }
+
+            function minimizeWindow(winEl, taskBtn) {
+                winEl.classList.add('hidden-win');
+                if (taskBtn) taskBtn.classList.remove('active');
+            }
+
+            function closeWindow(winEl, taskBtn) {
+                winEl.classList.add('hidden-win');
+                if (taskBtn) {
+                    taskBtn.classList.add('hidden-task');
+                    taskBtn.classList.remove('active');
+                }
+            }
+
+            [win404, winPaint, winNotepad, winBin, winExplorer, winWarning].forEach(winEl => {
+                winEl.addEventListener('mousedown', () => focusWindow(winEl));
+                winEl.addEventListener('touchstart', () => focusWindow(winEl), { passive: true });
+            });
+
+            document.querySelectorAll('[data-minimize]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.getAttribute('data-minimize');
+                    if (id === 'win-404') minimizeWindow(win404, task404);
+                    if (id === 'win-paint') minimizeWindow(winPaint, taskPaint);
+                    if (id === 'win-notepad') minimizeWindow(winNotepad, taskNotepad);
+                    if (id === 'win-bin') minimizeWindow(winBin, taskBin);
+                    if (id === 'win-explorer') minimizeWindow(winExplorer, taskExplorer);
+                });
+            });
+
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.getAttribute('data-close');
+                    if (id === 'win-404') closeWindow(win404, task404);
+                    if (id === 'win-paint') closeWindow(winPaint, taskPaint);
+                    if (id === 'win-notepad') closeWindow(winNotepad, taskNotepad);
+                    if (id === 'win-bin') closeWindow(winBin, taskBin);
+                    if (id === 'win-explorer') closeWindow(winExplorer, taskExplorer);
+                    if (id === 'win-warning') closeWindow(winWarning, null);
+                });
+            });
+
+            task404.addEventListener('click', () => {
+                if (win404.classList.contains('hidden-win')) {
+                    openWindow(win404, task404);
+                } else {
+                    focusWindow(win404);
+                }
+            });
+
+            taskPaint.addEventListener('click', () => {
+                if (winPaint.classList.contains('hidden-win')) {
+                    openWindow(winPaint, taskPaint);
+                } else {
+                    focusWindow(winPaint);
+                }
+            });
+
+            taskNotepad.addEventListener('click', () => {
+                if (winNotepad.classList.contains('hidden-win')) {
+                    openWindow(winNotepad, taskNotepad);
+                } else {
+                    focusWindow(winNotepad);
+                }
+            });
+
+            taskBin.addEventListener('click', () => {
+                if (winBin.classList.contains('hidden-win')) {
+                    openWindow(winBin, taskBin);
+                } else {
+                    focusWindow(winBin);
+                }
+            });
+
+            taskExplorer.addEventListener('click', () => {
+                if (winExplorer.classList.contains('hidden-win')) {
+                    openWindow(winExplorer, taskExplorer);
+                } else {
+                    focusWindow(winExplorer);
+                }
+            });
+
+            // Przeciąganie okien po pasku tytułowym (mysz + dotyk)
+            function makeDraggable(titleBar) {
+                const winEl = document.getElementById(titleBar.getAttribute('data-drag-target'));
+                let isDragging = false;
+                let offsetX = 0;
+                let offsetY = 0;
+
+                function startDrag(clientX, clientY) {
+                    focusWindow(winEl);
+                    const rect = winEl.getBoundingClientRect();
+                    // Usunięcie centrowania transform przy pierwszym przeciągnięciu
+                    winEl.style.transform = 'none';
+                    winEl.style.left = rect.left + 'px';
+                    winEl.style.top = rect.top + 'px';
+                    offsetX = clientX - rect.left;
+                    offsetY = clientY - rect.top;
+                    isDragging = true;
+                }
+
+                function onDrag(clientX, clientY) {
+                    if (!isDragging) return;
+                    const maxX = Math.max(0, window.innerWidth - 80);
+                    const maxY = Math.max(0, window.innerHeight - 66);
+                    const nextX = Math.min(maxX, Math.max(-winEl.offsetWidth + 80, clientX - offsetX));
+                    const nextY = Math.min(maxY, Math.max(0, clientY - offsetY));
+                    winEl.style.left = nextX + 'px';
+                    winEl.style.top = nextY + 'px';
+                }
+
+                function stopDrag() {
+                    isDragging = false;
+                }
+
+                titleBar.addEventListener('mousedown', (e) => {
+                    if (e.target.closest('button')) return;
+                    startDrag(e.clientX, e.clientY);
+                });
+                window.addEventListener('mousemove', (e) => onDrag(e.clientX, e.clientY));
+                window.addEventListener('mouseup', stopDrag);
+
+                titleBar.addEventListener('touchstart', (e) => {
+                    if (e.target.closest('button')) return;
+                    const t = e.touches[0];
+                    startDrag(t.clientX, t.clientY);
+                }, { passive: true });
+                window.addEventListener('touchmove', (e) => {
+                    if (!isDragging) return;
+                    const t = e.touches[0];
+                    onDrag(t.clientX, t.clientY);
+                }, { passive: true });
+                window.addEventListener('touchend', stopDrag);
+            }
+
+            document.querySelectorAll('.window-titlebar').forEach(makeDraggable);
+
+            /* =========================================================
+               3. MENU START I ZEGAR SYSTEMOWY
+               ========================================================= */
+            const startBtn = document.getElementById('start-btn');
+            const startMenu = document.getElementById('start-menu');
+
+            function closeStartMenu() {
+                startMenu.classList.remove('open');
+                startBtn.classList.remove('open');
+            }
+
+            startBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = startMenu.classList.toggle('open');
+                startBtn.classList.toggle('open', isOpen);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!startMenu.contains(e.target) && e.target !== startBtn) {
+                    closeStartMenu();
+                }
+            });
+
+            document.getElementById('menu-open-paint').addEventListener('click', () => {
+                openWindow(winPaint, taskPaint);
+                closeStartMenu();
+            });
+
+            document.getElementById('menu-open-notepad').addEventListener('click', () => {
+                openWindow(winNotepad, taskNotepad);
+                closeStartMenu();
+            });
+
+            document.getElementById('menu-open-explorer').addEventListener('click', () => {
+                openWindow(winExplorer, taskExplorer);
+                closeStartMenu();
+            });
+
+            document.getElementById('menu-open-404').addEventListener('click', () => {
+                openWindow(win404, task404);
+                closeStartMenu();
+            });
+
+            // Ikony na pulpicie (pojedyncze zaznaczenie, kliknięcie otwiera okno)
+            const desktopIconBin = document.getElementById('desktop-icon-bin');
+            const desktopIconExplorer = document.getElementById('desktop-icon-explorer');
+
+            desktopIconBin.addEventListener('click', () => {
+                desktopIconBin.classList.add('selected');
+                desktopIconExplorer.classList.remove('selected');
+                openWindow(winBin, taskBin);
+            });
+
+            desktopIconExplorer.addEventListener('click', () => {
+                desktopIconExplorer.classList.add('selected');
+                desktopIconBin.classList.remove('selected');
+                openWindow(winExplorer, taskExplorer);
+            });
+
+            document.getElementById('menu-shutdown').addEventListener('click', () => {
+                closeStartMenu();
+                document.body.classList.add('shutdown-flash');
+                setTimeout(() => {
+                    document.body.classList.remove('shutdown-flash');
+                }, 650);
+            });
+
+            const clockEl = document.getElementById('clock');
+            function updateClock() {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                clockEl.textContent = `${hh}:${mm}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            /* =========================================================
+               4. DZIAŁAJĄCY PROGRAM PAINT (WINDOWS 95)
+               ========================================================= */
+            const paintCanvas = document.getElementById('paint-canvas');
+            const pCtx = paintCanvas.getContext('2d');
+            const paletteGrid = document.getElementById('palette-grid');
+            const activeColorPreview = document.getElementById('active-color-preview');
+            const toolBrush = document.getElementById('tool-brush');
+            const toolEraser = document.getElementById('tool-eraser');
+            const btnClear = document.getElementById('btn-clear');
+
+            const win95Colors = [
+                '#000000', '#808080', '#800000', '#808000',
+                '#008000', '#008080', '#000080', '#800080',
+                '#ffffff', '#c0c0c0', '#ff0000', '#ffff00',
+                '#00ff00', '#00ffff', '#0000ff', '#ff00ff'
+            ];
+
+            let currentColor = '#000000';
+            let currentTool = 'brush';
+            let currentSize = 6;
+            let isDrawing = false;
+            let paintInitialized = false;
+
+            function initPaintCanvasSize() {
+                if (paintInitialized) return;
+                const rect = paintCanvas.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    paintCanvas.width = Math.floor(rect.width);
+                    paintCanvas.height = Math.floor(rect.height);
+                    pCtx.fillStyle = '#ffffff';
+                    pCtx.fillRect(0, 0, paintCanvas.width, paintCanvas.height);
+                    paintInitialized = true;
+                }
+            }
+
+            // Budowa palety 16 kolorów
+            win95Colors.forEach((hex, idx) => {
+                const swatch = document.createElement('button');
+                swatch.type = 'button';
+                swatch.className = 'swatch' + (idx === 0 ? ' active' : '');
+                swatch.style.backgroundColor = hex;
+                swatch.title = hex;
+                swatch.addEventListener('click', () => {
+                    currentColor = hex;
+                    activeColorPreview.style.backgroundColor = hex;
+                    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+                    swatch.classList.add('active');
+                    if (currentTool === 'eraser') {
+                        setTool('brush');
+                    }
+                });
+                paletteGrid.appendChild(swatch);
+            });
+
+            function setTool(tool) {
+                currentTool = tool;
+                toolBrush.classList.toggle('active', tool === 'brush');
+                toolEraser.classList.toggle('active', tool === 'eraser');
+            }
+
+            toolBrush.addEventListener('click', () => setTool('brush'));
+            toolEraser.addEventListener('click', () => setTool('eraser'));
+
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentSize = Number(btn.getAttribute('data-size'));
+                    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            btnClear.addEventListener('click', () => {
+                pCtx.fillStyle = '#ffffff';
+                pCtx.fillRect(0, 0, paintCanvas.width, paintCanvas.height);
+            });
+
+            function getCanvasPos(clientX, clientY) {
+                const rect = paintCanvas.getBoundingClientRect();
+                return {
+                    x: (clientX - rect.left) * (paintCanvas.width / rect.width),
+                    y: (clientY - rect.top) * (paintCanvas.height / rect.height)
+                };
+            }
+
+            function startDraw(clientX, clientY) {
+                initPaintCanvasSize();
+                isDrawing = true;
+                const pos = getCanvasPos(clientX, clientY);
+                pCtx.beginPath();
+                pCtx.moveTo(pos.x, pos.y);
+                pCtx.lineCap = 'square';
+                pCtx.lineJoin = 'miter';
+                pCtx.lineWidth = currentSize;
+                pCtx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+                pCtx.lineTo(pos.x + 0.1, pos.y);
+                pCtx.stroke();
+            }
+
+            function moveDraw(clientX, clientY) {
+                if (!isDrawing) return;
+                const pos = getCanvasPos(clientX, clientY);
+                pCtx.lineTo(pos.x, pos.y);
+                pCtx.stroke();
+            }
+
+            function endDraw() {
+                if (!isDrawing) return;
+                isDrawing = false;
+                pCtx.closePath();
+            }
+
+            paintCanvas.addEventListener('mousedown', (e) => startDraw(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => moveDraw(e.clientX, e.clientY));
+            window.addEventListener('mouseup', endDraw);
+
+            paintCanvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const t = e.touches[0];
+                startDraw(t.clientX, t.clientY);
+            }, { passive: false });
+            paintCanvas.addEventListener('touchmove', (e) => {
+                if (!isDrawing) return;
+                e.preventDefault();
+                const t = e.touches[0];
+                moveDraw(t.clientX, t.clientY);
+            }, { passive: false });
+            window.addEventListener('touchend', endDraw);
+
+            /* =========================================================
+               5. DZIAŁAJĄCY NOTATNIK (WINDOWS 95)
+               ========================================================= */
+            const notepadTextarea = document.getElementById('notepad-textarea');
+            notepadTextarea.value = DOMYSLNY_TEKST_NOTATNIKA;
+
+            const npTriggers = document.querySelectorAll('.notepad-menu-trigger');
+            const npDropdowns = document.querySelectorAll('.notepad-dropdown');
+
+            function closeNotepadMenus() {
+                npTriggers.forEach(t => t.classList.remove('open'));
+                npDropdowns.forEach(d => d.classList.remove('open'));
+            }
+
+            npTriggers.forEach(trigger => {
+                trigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const menuId = 'np-menu-' + trigger.getAttribute('data-np-menu');
+                    const targetDropdown = document.getElementById(menuId);
+                    const wasOpen = targetDropdown.classList.contains('open');
+                    closeNotepadMenus();
+                    if (!wasOpen) {
+                        trigger.classList.add('open');
+                        targetDropdown.classList.add('open');
+                    }
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#notepad-menubar')) {
+                    closeNotepadMenus();
+                }
+            });
+
+            // Akcje menu Plik
+            document.getElementById('np-action-new').addEventListener('click', () => {
+                notepadTextarea.value = '';
+                notepadTextarea.focus();
+                closeNotepadMenus();
+            });
+
+            document.getElementById('np-action-save').addEventListener('click', () => {
+                const blob = new Blob([notepadTextarea.value], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'notatka.txt';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                closeNotepadMenus();
+            });
+
+            document.getElementById('np-action-close').addEventListener('click', () => {
+                closeNotepadMenus();
+                closeWindow(winNotepad, taskNotepad);
+            });
+
+            // Akcje menu Edycja
+            document.getElementById('np-action-select-all').addEventListener('click', () => {
+                notepadTextarea.focus();
+                notepadTextarea.select();
+                closeNotepadMenus();
+            });
+
+            document.getElementById('np-action-restore').addEventListener('click', () => {
+                notepadTextarea.value = DOMYSLNY_TEKST_NOTATNIKA;
+                notepadTextarea.focus();
+                closeNotepadMenus();
+            });
+
+            // Akcja menu Pomoc
+            document.getElementById('np-action-about').addEventListener('click', () => {
+                notepadTextarea.value += '\n\n[Notatnik Windows 95 - wersja 404]';
+                notepadTextarea.focus();
+                closeNotepadMenus();
+            });
+
+            /* =========================================================
+               6. OKNO OSTRZEŻENIA (ZAMIAST alert/confirm)
+               ========================================================= */
+            const warningTitle = document.getElementById('warning-title');
+            const warningMessage = document.getElementById('warning-message');
+
+            function showWarning(title, message) {
+                warningTitle.textContent = title;
+                warningMessage.textContent = message;
+                openWindow(winWarning, null);
+            }
+
+            document.getElementById('warning-btn-ok').addEventListener('click', () => {
+                closeWindow(winWarning, null);
+            });
+
+            /* =========================================================
+               7. KOSZ (RECYCLE BIN)
+               ========================================================= */
+            let binItems = [
+                { name: 'strona_ktora_szukasz.html', origin: 'C:\\WWW\\', size: '4 KB' },
+                { name: 'stary_baza_danych.bak', origin: 'C:\\DATA\\', size: '128 KB' },
+                { name: 'hasla_tajne.txt', origin: 'C:\\WINDOWS\\', size: '1 KB' }
+            ];
+            let selectedBinIndex = 0;
+
+            const binListWrap = document.getElementById('bin-list-wrap');
+            const binStatus = document.getElementById('bin-status');
+            const binActionMsg = document.getElementById('bin-action-msg');
+
+            function renderBin() {
+                binStatus.textContent = `Liczba obiektów: ${binItems.length}`;
+                if (binItems.length === 0) {
+                    binListWrap.innerHTML = '<div class="bin-empty-msg">Kosz jest pusty.</div>';
+                    selectedBinIndex = -1;
+                    return;
+                }
+                if (selectedBinIndex >= binItems.length || selectedBinIndex < 0) {
+                    selectedBinIndex = 0;
+                }
+
+                let html = '<table class="bin-table"><thead><tr><th>Nazwa</th><th>Lokalizacja</th><th>Rozmiar</th></tr></thead><tbody>';
+                binItems.forEach((item, idx) => {
+                    html += `<tr class="${idx === selectedBinIndex ? 'selected' : ''}" data-bin-idx="${idx}">
+                        <td>${item.name}</td>
+                        <td>${item.origin}</td>
+                        <td>${item.size}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                binListWrap.innerHTML = html;
+
+                binListWrap.querySelectorAll('tr[data-bin-idx]').forEach(row => {
+                    row.addEventListener('click', () => {
+                        selectedBinIndex = Number(row.getAttribute('data-bin-idx'));
+                        renderBin();
+                    });
+                });
+            }
+
+            document.getElementById('bin-btn-restore').addEventListener('click', () => {
+                if (selectedBinIndex < 0 || selectedBinIndex >= binItems.length) {
+                    binActionMsg.textContent = 'Brak zaznaczonego pliku';
+                    return;
+                }
+                const restored = binItems.splice(selectedBinIndex, 1)[0];
+                binActionMsg.textContent = `Przywrócono: ${restored.name}`;
+                renderBin();
+            });
+
+            document.getElementById('bin-btn-empty').addEventListener('click', () => {
+                if (binItems.length === 0) {
+                    binActionMsg.textContent = 'Kosz już jest pusty';
+                    return;
+                }
+                binItems = [];
+                binActionMsg.textContent = 'Kosz został opróżniony';
+                renderBin();
+            });
+
+            renderBin();
+
+            /* =========================================================
+               8. EKSPLORATOR WINDOWS 95 (C:\ -> WINDOWS -> System32)
+               ========================================================= */
+            const fileSystem = {
+                'C:\\': [
+                    { name: 'WINDOWS', type: 'folder', target: 'C:\\WINDOWS' }
+                ],
+                'C:\\WINDOWS': [
+                    { name: 'System32', type: 'folder', target: 'C:\\WINDOWS\\System32' }
+                ],
+                'C:\\WINDOWS\\System32': [
+                    { name: 'kernel32.dll', type: 'sys' },
+                    { name: 'user32.dll', type: 'sys' },
+                    { name: 'glitch.sys', type: 'sys' },
+                    { name: '404.exe', type: 'sys' }
+                ]
+            };
+
+            let currentFolder = 'C:\\';
+            let selectedExpItem = null;
+
+            const explorerPathDisplay = document.getElementById('explorer-path-display');
+            const explorerFilesEl = document.getElementById('explorer-files');
+            const explorerStatus = document.getElementById('explorer-status');
+            const treeNodes = document.querySelectorAll('.tree-node');
+
+            function renderExplorer(folderPath) {
+                currentFolder = folderPath;
+                selectedExpItem = null;
+                explorerPathDisplay.textContent = folderPath;
+
+                treeNodes.forEach(node => {
+                    node.classList.toggle('active', node.getAttribute('data-folder') === folderPath);
+                });
+
+                const items = fileSystem[folderPath] || [];
+                explorerStatus.textContent = `${items.length} obiekt(ów)`;
+                explorerFilesEl.innerHTML = '';
+
+                items.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'exp-item';
+
+                    const badge = document.createElement('span');
+                    badge.className = 'exp-item-badge ' + (item.type === 'folder' ? 'folder' : 'sys');
+                    badge.textContent = item.type === 'folder' ? 'DIR' : 'SYS';
+
+                    const label = document.createElement('span');
+                    label.textContent = item.name;
+
+                    btn.appendChild(badge);
+                    btn.appendChild(label);
+
+                    btn.addEventListener('click', () => {
+                        selectedExpItem = item;
+                        explorerFilesEl.querySelectorAll('.exp-item').forEach(el => el.classList.remove('selected'));
+                        btn.classList.add('selected');
+                    });
+
+                    btn.addEventListener('dblclick', () => {
+                        if (item.type === 'folder' && item.target) {
+                            renderExplorer(item.target);
+                        } else {
+                            showWarning('Odmowa dostępu', `Nie można uruchomić pliku systemowego „${item.name}” w trybie błędu 404.`);
+                        }
+                    });
+
+                    explorerFilesEl.appendChild(btn);
+                });
+            }
+
+            treeNodes.forEach(node => {
+                node.addEventListener('click', () => {
+                    renderExplorer(node.getAttribute('data-folder'));
+                });
+            });
+
+            document.getElementById('exp-btn-delete').addEventListener('click', () => {
+                if (!selectedExpItem) {
+                    showWarning('Eksplorator', 'Zaznacz plik lub folder, który chcesz usunąć.');
+                    return;
+                }
+                if (selectedExpItem.name === 'System32' || currentFolder === 'C:\\WINDOWS\\System32') {
+                    showWarning(
+                        'Błąd krytyczny systemu!',
+                        'Czy na pewno chcesz usunąć System32? Operacja zablokowana — system Windows 95 mógłby przestać istnieć (a przynajmniej bardziej niż teraz!).'
+                    );
+                } else {
+                    showWarning(
+                        'Ochrona systemu',
+                        `Nie można usunąć elementu „${selectedExpItem.name}”, ponieważ jest używany przez jądro 404.`
+                    );
+                }
+            });
+
+            renderExplorer('C:\\');
+
+            focusWindow(win404);
+        })();
+    </script>
 </body>
 </html>
