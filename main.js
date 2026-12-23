@@ -94,9 +94,9 @@
                 ocImg.style.top = (initialY + dy) + 'px';
 
                 if (clientY < window.innerHeight / 2) {
-                    ocImg.src = 'oc2.jpg';
+                    ocImg.src = 'oc2.webp';
                 } else {
-                    ocImg.src = 'oc.jpg';
+                    ocImg.src = 'oc.webp';
                 }
             }
 
@@ -194,7 +194,7 @@
                         document.body.style.backgroundRepeat = "no-repeat";
 
                         const ocImg = document.getElementById('draggable-oc');
-                        if (ocImg) ocImg.src = 'oc3.jpg';
+                        if (ocImg) ocImg.src = 'oc3.webp';
 
                         audio.currentTime = 0;
                         audio.play().catch(err => console.log("Błąd audio:", err));
@@ -202,7 +202,7 @@
                         audio.onended = () => {
                             document.body.style.backgroundImage = "none";
                             document.body.style.backgroundColor = "";
-                            if (ocImg) ocImg.src = 'oc.jpg';
+                            if (ocImg) ocImg.src = 'oc.webp';
                             isPlaying = false;
                         };
                     });
